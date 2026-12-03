@@ -161,7 +161,7 @@
   .row input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:2px 0 0;width:14px;height:14px;border:1px solid var(--ink);border-radius:0;background:transparent;cursor:pointer;flex:none;display:grid;place-content:center}
   .row input[type=checkbox]:checked{background:var(--ink)}
   .row input[type=checkbox]:checked::after{content:"";width:6px;height:6px;background:var(--bg)}
-  .row .txt{flex:1;word-break:break-word;cursor:text;white-space:pre-wrap}
+  .row .txt{flex:1;min-width:0;word-break:break-word;overflow-wrap:anywhere;cursor:text;white-space:pre-wrap}
   .row.editing .acts{display:none !important}
   .row.editing{background:var(--accent-soft)}
   .row.done .txt{text-decoration:line-through;color:var(--done)}
@@ -214,7 +214,7 @@
   /* ---- waiting ---- */
   .row.waiting .txt{opacity:.62}
   .row.waiting .pri{opacity:.6}
-  .wtag{display:inline-block;font-size:10px;padding:0 5px;margin-left:8px;border:1px dashed var(--ink);color:var(--ink);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;vertical-align:1px;cursor:pointer;font-weight:400;font-style:normal}
+  .wtag{display:inline-block;max-width:100%;font-size:10px;line-height:1.5;padding:0 5px;margin:2px 0 0 8px;border:1px dashed var(--ink);color:var(--ink);text-transform:uppercase;letter-spacing:.06em;white-space:normal;overflow-wrap:anywhere;vertical-align:1px;cursor:pointer;font-weight:400;font-style:normal;box-sizing:border-box}
   .row.waiting .txt .wtag{opacity:1}
   .wtag.due{border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800}
   .row.waiting:has(.wtag.due) .txt{opacity:1}
@@ -232,7 +232,7 @@
   .subadd input{flex:1;font-size:12px;padding:3px 7px;border-right:0}
   .subadd button{font-size:11px;padding:3px 8px}
   .subadd button.ghost{border:1px solid var(--line);border-left:0;color:var(--ink)}
-  .tag{font-size:10px;padding:0 5px;background:var(--roll-soft);color:var(--roll);white-space:nowrap;margin-left:8px;text-transform:uppercase;letter-spacing:.06em;vertical-align:1px}
+  .tag{font-size:10px;padding:0 5px;background:var(--roll-soft);color:var(--roll);white-space:normal;display:inline-block;max-width:100%;margin-left:8px;text-transform:uppercase;letter-spacing:.06em;vertical-align:1px}
   .empty{color:var(--muted);font-size:12px;padding:6px 10px}
   .add{display:flex;gap:0;padding:8px 10px 10px;margin-top:auto}
   .add input{flex:1;border-right:0}
