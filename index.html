@@ -567,13 +567,14 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.25</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.26</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
         <span class="ht">P– sets priority 1–5 (right-click lowers)</span>
         <span class="ht">+SUB subtask · NOTE reminder · WAIT park it · ⋯ due date, repeat, move</span>
-        <span class="ht">Drag ⠿ to another project · drag a project header to reorder</span>
+        <span class="ht">⋯ on a project: rename, pin to first column, mark complete, remove</span>
+        <span class="ht">Drag ⠿ to move a task · drag a project header to reorder</span>
         <span class="ht">FLIP a card for project notes + weekly summary</span>
         <span class="ht">EDIT or double-click to edit · Enter saves · Esc cancels · Ctrl+Z undoes</span>
       </span>
@@ -2184,32 +2185,46 @@
       body.innerHTML =
         sec('The week', [
           'Unfinished tasks roll into next week automatically — a <b>rolled over</b> tag shows how many weeks.',
-          '<b>‹ ›</b> move between weeks; <b>This week</b> jumps back. The <b>Today</b> box lists overdue, due-today and follow-up tasks.',
-          'The bar shows how much of this week is done, with the percentage beside it.'
+          '<b>‹ ›</b> move between weeks; <b>This week</b> jumps back.',
+          'The numbers at the top count what\'s done, still open, waiting and rolled over. The bar and percentage show how much of the week is done.',
+          'The <b>Today</b> box appears when something needs attention: overdue tasks, tasks due today, and follow-ups that are due. Click one to jump to it.'
         ]) +
         sec('Tasks', [
           'Type in a project\'s <b>Add a task…</b> box and press Enter. Tick the box when it\'s done.',
-          '<b>P–</b> sets priority 1–5: click to raise, right-click (or press and hold on a phone) to lower.',
+          '<b>P–</b> sets priority 1–5: click to raise, right-click (or press and hold on a phone) to lower. Higher priorities sort to the top.',
           '<b>+SUB</b> adds subtasks · <b>NOTE</b> adds a reminder (not a to-do) · <b>WAIT</b> parks a task you can\'t finish yet, with an optional follow-up date.',
-          '<b>⋯</b> sets a due date, makes it repeat (weekly, every 2 weeks, monthly) or moves it to another project.',
+          '<b>⋯</b> on a task sets a due date, makes it repeat (weekly, every 2 weeks, monthly) or moves it to another project. Ticking off a repeating task adds the next one.',
+          'Drag a task\'s <b>⠿</b> handle (left edge, on hover) onto another project to move it.',
           '<b>EDIT</b> or double-click to edit · Enter saves · Shift+Enter adds a line · Esc cancels.',
           '<b>DEL</b> sends a task to <b>Trash</b> (kept 30 days). <b>↶ Undo</b> or Ctrl+Z reverses any change.'
         ]) +
         sec('Projects', [
           'Add one with the box at the top. Click the colored square to change its color.',
-          'Drag a project by its header to reorder (↑ ↓ on touch screens). Drag a task\'s <b>⠿</b> handle onto another project to move it.',
-          '<b>FLIP</b> turns a card over: project notes, plus a copy-ready weekly summary with format options. <b>Copy all summaries</b> at the bottom copies every project.',
-          '<b>×</b> removes a project; restore it from <b>Removed projects</b>, or delete it to Trash.'
+          '<b>⋯</b> on a project opens: <b>Rename</b> (or double-click the name), <b>📌 Pin to first column</b>, <b>✓ Mark project complete</b>, and <b>× Remove from board</b>.',
+          'A pinned project always stays first. Drag other projects by their header to reorder them (↑ ↓ on touch screens).',
+          'Completed projects leave the board and are listed under <b>Completed projects</b> at the bottom — <b>Open</b> shows their full history, with Reopen, Copy history and Delete to Trash.',
+          'Removed projects are listed under <b>Removed projects</b>, where you can restore them or delete them to Trash.',
+          '<b>FLIP</b> turns a card over: project notes, plus a copy-ready weekly summary with format options (bullets, numbered, plain; include in-progress, waiting, notes, subtasks). <b>Copy all summaries</b> at the bottom copies every project.'
         ]) +
         sec('Finding things', [
-          'Search matches task text, notes, subtasks and waiting reasons. The filter buttons narrow to P4–P5, waiting, notes, due dates or repeating tasks.',
-          '<b>History</b> shows your completion % for past weeks and how long tasks have been waiting.'
+          '<b>Search</b> matches task text, notes, subtasks and waiting reasons. The filter buttons narrow to P4–P5, waiting, notes, due dates or repeating tasks.',
+          '<b>History</b> shows your completion % for past weeks and how long tasks have been waiting.',
+          '<b>Trash</b> holds deleted tasks and projects for 30 days.'
         ]) +
-        sec('Everything else', [
-          'Choose a look from the <b>Theme</b> menu.',
-          '<b>☁ Sign in to sync</b> keeps your phone and computer in step. <b>Export / Import backup</b> saves your list as a file.',
-          '<b>♪ List</b> opens the music playlist (YouTube links or your own music files).'
-        ]);
+        sec('Look and feel', [
+          'Pick a look from the <b>Theme</b> menu: Light, Dark, Terminal, Grim, Spectrum, Dark Spectrum or Glass.',
+          '<b>⇅ Arrange themes…</b> at the bottom of that menu lets you reorder the list (saved on this device).'
+        ]) +
+        sec('Saving and syncing', [
+          'Everything saves automatically on this device.',
+          '<b>☁ Sign in to sync</b> keeps your phone and computer in step (music files you add stay on the device you added them on).',
+          '<b>Export backup</b> saves your list as a file; <b>Import backup</b> loads one.'
+        ]) +
+        sec('Music', [
+          '<b>♪ List</b> opens the playlist: paste YouTube links (they play in a browser tab) or add your own music files (they play right here).',
+          'The bars follow the music for your own files. For YouTube, press <b>SYNC</b> and share that tab with “Share tab audio” ticked (Edge/Chrome on a computer).'
+        ]) +
+        '<p class="mtext" style="margin-top:10px">This guide is for ' + document.getElementById('appVer').textContent + '.</p>';
     });
   }
   const appTitle = document.getElementById('appTitle');
