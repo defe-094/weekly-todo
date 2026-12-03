@@ -59,13 +59,13 @@
   :root[data-theme="color"] .row.done{box-shadow:none}
   :root[data-theme="color"] .row input[type=checkbox]:checked{background:var(--p2);border-color:var(--p2)}
   :root[data-theme="color"] .row input[type=checkbox]:checked::after{background:#fff}
-  :root[data-theme="color"] #sBar{background:linear-gradient(90deg, hsl(0 72% 50%), hsl(var(--h, 0) 68% 42%))}
-  :root[data-theme="color"] #sBar{background:linear-gradient(90deg in hsl, hsl(0 72% 50%), hsl(var(--h, 0) 68% 42%))}
-  :root[data-theme="color"] .pct{color:hsl(var(--h, 0) 70% 36%)}
+  /* full red → yellow → green scale stretched across the whole bar; the fill shows the part reached so far */
+  :root[data-theme="color"] #sBar{background-image:linear-gradient(90deg, #ff2a2a 0%, #ff7a00 25%, #ffe000 50%, #9be600 75%, #00c853 100%);background-size:var(--bgsize, 100%) 100%;background-repeat:no-repeat}
+  :root[data-theme="color"] .pct{color:hsl(var(--h, 0) 90% 40%)}
   :root[data-theme="color"] #sDone{color:var(--p2)}
   :root[data-theme="color"] #sOpen{color:var(--p1)}
   :root[data-theme="color"] #sWait{color:#8a4fd8}
-  :root[data-theme="color"] #sRoll{color:#b07a00}
+  :root[data-theme="color"] #sRoll{color:#ffc400;text-shadow:0 1px 0 rgba(0,0,0,.28)}
   :root[data-theme="color"] .wtag{border-color:#8a4fd8;color:#6b35b8}
   :root[data-theme="color"] .wtag.due{background:var(--p5);border-color:var(--p5);color:#fff}
   :root[data-theme="color"] .note .nmark{color:var(--p1)}
@@ -901,6 +901,7 @@
     document.getElementById('sWait').textContent = waitN;
     const pct = total ? Math.round(done / total * 100) : 0;
     document.getElementById('sBar').style.width = pct + '%';
+    document.getElementById('sBar').style.setProperty('--bgsize', (pct ? 10000 / pct : 100) + '%');
     document.getElementById('sPct').textContent = pct + '%';
     // 0% = red (hue 0) → 100% = green (hue 120); used by the Color theme
     document.querySelector('.summary').style.setProperty('--h', Math.round(pct * 1.2));
