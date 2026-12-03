@@ -450,6 +450,7 @@
   .themesel select{font:inherit;font-size:12px;text-transform:none;letter-spacing:.02em;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:0;padding:4px 6px;cursor:pointer;outline:none}
   .themesel select:focus{box-shadow:inset 0 -2px 0 var(--ink)}
   #appTitle{position:relative;cursor:pointer;user-select:none;align-self:stretch}
+  #appTitle .ver{font-size:10px;font-weight:400;letter-spacing:.06em;color:var(--muted);text-transform:none;margin-left:2px}
   #appTitle:hover, #appTitle:focus-visible{background:var(--accent-soft);outline:none}
   .helptip{position:absolute;left:-1px;top:100%;z-index:70;width:min(420px, 92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:5px 5px 0 var(--ink);padding:10px 12px;display:none;flex-direction:column;gap:5px;font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1.45;cursor:default;pointer-events:none}
   .helptip b{text-transform:uppercase;letter-spacing:.06em;font-size:10px;color:var(--muted);font-weight:700}
@@ -467,7 +468,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.23</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -1986,7 +1987,7 @@
 
   // ---------- help (hover the title for tips, click for the full guide) ----------
   function showHelp(){
-    openPanel('How to use Weekly To-Do', body => {
+    openPanel('How to use Weekly To-Do · ' + document.getElementById('appVer').textContent, body => {
       const sec = (title, items) => '<div class="back-label" style="margin-top:8px">' + title + '</div><ul class="helplist">' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
       body.innerHTML =
         sec('The week', [
