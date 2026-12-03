@@ -43,6 +43,33 @@
   :root[data-theme="terminal"] .tag{text-shadow:none}
   :root[data-theme="terminal"] button:hover, :root[data-theme="terminal"] .themes button.on, :root[data-theme="terminal"] button.primary{text-shadow:none}
   @keyframes blink{50%{opacity:0}}
+  /* ---- color theme: Light's font and layout, with color ---- */
+  :root[data-theme="color"]{ --bg:#f4f3ee; --card:#fbfaf6; --ink:#151515; --muted:#6d6b66; --line:#151515; --soft:#d9d6cd;
+    --accent:#151515; --accent-soft:#eceae2; --done:#9a978f; --roll:#5a3d00; --roll-soft:#ffd84d; --dot:#151515; --dot-op:.5;
+    --p1:#2f7de1; --p2:#1f9d55; --p3:#e8b800; --p4:#f07c1b; --p5:#dc2f2f; }
+  :root[data-theme="color"] .pri[data-p="1"]{background:var(--p1);border:1px solid var(--p1);color:#fff;font-weight:700}
+  :root[data-theme="color"] .pri[data-p="2"]{background:var(--p2);border:1px solid var(--p2);color:#fff;font-weight:700}
+  :root[data-theme="color"] .pri[data-p="3"]{background:var(--p3);border:1px solid var(--p3);color:#151515;font-weight:700;line-height:14px}
+  :root[data-theme="color"] .pri[data-p="4"]{background:var(--p4);border:1px solid var(--p4);color:#fff;font-weight:800}
+  :root[data-theme="color"] .pri[data-p="5"]{background:var(--p5);border:1px solid var(--p5);color:#fff;font-weight:800;outline:1px solid var(--p5);outline-offset:1px}
+  :root[data-theme="color"] .row[data-p="1"] .txt{color:var(--ink)}
+  :root[data-theme="color"] .row[data-p="3"]{box-shadow:inset 2px 0 0 var(--p3)}
+  :root[data-theme="color"] .row[data-p="4"]{box-shadow:inset 3px 0 0 var(--p4)}
+  :root[data-theme="color"] .row[data-p="5"]{box-shadow:inset 4px 0 0 var(--p5)}
+  :root[data-theme="color"] .row.done{box-shadow:none}
+  :root[data-theme="color"] .row input[type=checkbox]:checked{background:var(--p2);border-color:var(--p2)}
+  :root[data-theme="color"] .row input[type=checkbox]:checked::after{background:#fff}
+  :root[data-theme="color"] #sBar{background:linear-gradient(90deg, hsl(0 72% 50%), hsl(var(--h, 0) 68% 42%))}
+  :root[data-theme="color"] #sBar{background:linear-gradient(90deg in hsl, hsl(0 72% 50%), hsl(var(--h, 0) 68% 42%))}
+  :root[data-theme="color"] .pct{color:hsl(var(--h, 0) 70% 36%)}
+  :root[data-theme="color"] #sDone{color:var(--p2)}
+  :root[data-theme="color"] #sOpen{color:var(--p1)}
+  :root[data-theme="color"] #sWait{color:#8a4fd8}
+  :root[data-theme="color"] #sRoll{color:#b07a00}
+  :root[data-theme="color"] .wtag{border-color:#8a4fd8;color:#6b35b8}
+  :root[data-theme="color"] .wtag.due{background:var(--p5);border-color:var(--p5);color:#fff}
+  :root[data-theme="color"] .note .nmark{color:var(--p1)}
+  :root[data-theme="color"] .themes button.on{background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3),var(--p4),var(--p5));color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.45)}
   /* ---- grim theme: gothic, brass, crimson, bone (original styling) ---- */
   :root[data-theme="grim"]{ --bg:#0b0907; --card:#16120d; --ink:#e0cfa3; --muted:#8f7d57; --line:#a8823a; --soft:#3b2f1e;
     --accent-soft:#231b12; --done:#6e604a; --roll:#f1e3bf; --roll-soft:#7d1515; --dot:#a8823a; --dot-op:.42;
@@ -107,6 +134,9 @@
   .stat{padding:8px 14px;border-right:1px solid var(--line);min-width:120px}
   .stat b{font-size:22px;display:block;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
   .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .barbox{flex:1;min-width:200px;display:flex;align-items:center;gap:10px;margin:0 14px}
+  .barbox .bar{margin:0 !important;min-width:0 !important}
+  .pct{flex:none;min-width:44px;text-align:right;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
   .bar{flex:1;min-width:180px;height:10px;align-self:center;margin:0 14px;border:1px solid var(--line);background:transparent}
   .bar i{display:block;height:100%;background:var(--ink);transition:width .2s}
   .toolbar{display:flex;flex-wrap:wrap;gap:0;margin-bottom:6px;align-items:stretch}
@@ -316,7 +346,7 @@
     .weeknav #today{padding:0 10px}
     .stat{min-width:0;flex:1;padding:6px 10px}
     .stat b{font-size:18px}
-    .summary .bar{flex-basis:100%;margin:8px 10px}
+    .summary .barbox{flex-basis:100%;margin:8px 10px}
     .hint{display:none}
     .grid{gap:24px;padding:0 10px 10px 0}
     .dock{left:8px;right:8px;width:auto;bottom:8px}
@@ -351,6 +381,7 @@
         <button data-theme="dark" title="Dark mode">Dark</button>
         <button data-theme="terminal" title="Terminal mode">Term</button>
         <button data-theme="grim" title="Grimdark gothic mode">Grim</button>
+        <button data-theme="color" title="Colorful mode">Color</button>
       </div>
     </div>
   </header>
@@ -360,7 +391,7 @@
     <div class="stat"><b id="sOpen">0</b><span>still open</span></div>
     <div class="stat"><b id="sWait">0</b><span>waiting</span></div>
     <div class="stat"><b id="sRoll">0</b><span>rolled over</span></div>
-    <div class="bar"><i id="sBar" style="width:0"></i></div>
+    <div class="barbox"><div class="bar"><i id="sBar" style="width:0"></i></div><b class="pct" id="sPct" title="Share of this week's tasks that are done">0%</b></div>
   </div>
 
   <div class="toolbar">
@@ -867,7 +898,11 @@
     document.getElementById('sOpen').textContent = open;
     document.getElementById('sRoll').textContent = roll;
     document.getElementById('sWait').textContent = waitN;
-    document.getElementById('sBar').style.width = total ? (done/total*100) + '%' : '0';
+    const pct = total ? Math.round(done / total * 100) : 0;
+    document.getElementById('sBar').style.width = pct + '%';
+    document.getElementById('sPct').textContent = pct + '%';
+    // 0% = red (hue 0) → 100% = green (hue 120); used by the Color theme
+    document.querySelector('.summary').style.setProperty('--h', Math.round(pct * 1.2));
 
     // archived projects
     const arch = state.projects.filter(p => p.archived);
