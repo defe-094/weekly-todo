@@ -379,7 +379,10 @@
   @keyframes flash{0%,30%{background:var(--roll-soft)}100%{background:transparent}}
   /* ---- quick add + filters ---- */
   .filters{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-bottom:10px}
-  .filters #search{flex:1;min-width:220px}
+  .searchbox{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);padding:0 0 0 10px;color:var(--muted);cursor:text}
+  .searchbox:focus-within{background:var(--bg);box-shadow:inset 0 -2px 0 var(--ink);color:var(--ink)}
+  .searchbox svg{flex:none}
+  .searchbox input[type=text]{flex:1;min-width:0;border:0 !important;background:transparent !important;box-shadow:none !important;padding:6px 9px 6px 0}
   .chips{display:flex;flex-wrap:wrap}
   .chips button{font-size:11px;padding:4px 9px}
   .chips button + button{border-left:0}
@@ -439,7 +442,7 @@
   .htable{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
   .htable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line);padding:3px 4px}
   .htable td{border-bottom:1px dashed var(--soft);padding:3px 4px}
-  @media (max-width:760px){ .ts-text{max-width:160px} .filters #search{min-width:0;flex-basis:100%} .toast{bottom:10px} }
+  @media (max-width:760px){ .ts-text{max-width:160px} .searchbox{min-width:0;flex-basis:100%} .toast{bottom:10px} }
 
   /* ---- v1.20: theme menu + title help ---- */
   .themes{align-items:stretch}
@@ -519,7 +522,10 @@
     <button class="primary" id="addProj">Add project</button>
   </div>
   <div class="filters">
-    <input type="text" id="search" placeholder="Search tasks, notes, subtasks, part numbers…" autocomplete="off">
+    <label class="searchbox" title="Search tasks, notes, subtasks and waiting reasons">
+      <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12.6" y1="12.6" x2="17.5" y2="17.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+      <input type="text" id="search" placeholder="Search" autocomplete="off" aria-label="Search">
+    </label>
     <div class="chips" id="chips"><button data-f="all" class="on">All</button><button data-f="high">P4–P5</button><button data-f="waiting">Waiting</button><button data-f="notes">Has notes</button><button data-f="due">Has due date</button><button data-f="repeat">Repeating</button></div>
     <span class="fcount" id="fcount"></span>
   </div>
@@ -1413,11 +1419,31 @@
   document.getElementById('today').onclick = () => { week = THIS_WEEK; render(); };
 
   const newProj = document.getElementById('newProj');
+  // Joke example projects for the "Add a project" box (original one-liners in the spirit of
+  // Star Wars, Cyberpunk 2077 and Warhammer 40k). A new one is picked on load and after each project is added.
+  const PROJECT_EXAMPLES = [
+    'Execute Order 66', 'Take down Arasaka Tower', 'Fix the hyperdrive (again)', 'Put a grate over that exhaust port',
+    'Teach the stormtroopers to aim', 'Return overdue holocrons to the archive', 'Find a ripperdoc with good reviews',
+    'Pay off Night City parking tickets', 'Upgrade chrome before payday', 'Outrun MaxTac on a scooter',
+    'Appease the machine spirit of the office printer', 'Purge the heresy from the break room fridge',
+    'Paint 300 miniatures by Friday', 'Fill out requisition form 40K-B in triplicate', 'Bless the coffee maker with sacred oils',
+    'Explain to the Emperor why the report is late', 'Restock the cantina snack bar', 'Negotiate with a very large slug',
+    'Talk the fixer down on the delivery fee', 'Recalibrate the moisture vaporators', 'Schedule the Death Star safety audit',
+    'Install firewall against rogue netrunners', 'Get the servitor to stop filing everything under "Other"', 'Book a tune-up for the astromech'
+  ];
+  let lastExample = -1;
+  function shuffleExample(){
+    let i; do { i = Math.floor(Math.random() * PROJECT_EXAMPLES.length); } while (i === lastExample && PROJECT_EXAMPLES.length > 1);
+    lastExample = i;
+    newProj.placeholder = `Add a project (e.g. ${PROJECT_EXAMPLES[i]})…`;
+  }
+  shuffleExample();
+  setInterval(() => { if (document.activeElement !== newProj && !newProj.value) shuffleExample(); }, 9000);
   const addProject = () => {
     const v = newProj.value.trim(); if (!v) return;
     const used = state.projects.length;
     state.projects.push({id: uid(), name: v, color: PALETTE[used % PALETTE.length], archived: false});
-    newProj.value = ''; save(); render();
+    newProj.value = ''; save(); render(); shuffleExample();
   };
   document.getElementById('addProj').onclick = addProject;
   newProj.onkeydown = e => { if (e.key === 'Enter') addProject(); };
