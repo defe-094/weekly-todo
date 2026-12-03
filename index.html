@@ -351,7 +351,6 @@
     header > *{width:100%;min-width:0}
     .weeknav > button{flex:none}
     .themes{width:100%;border-left:0;border-top:1px solid var(--line)}
-    .themes button{flex:1;padding:8px 0}
     .weeknav #today{padding:0 10px}
     .stat{min-width:0;flex:1;padding:6px 10px}
     .stat b{font-size:18px}
@@ -379,11 +378,6 @@
   li.flash > .row{animation:flash 1.6s ease-out}
   @keyframes flash{0%,30%{background:var(--roll-soft)}100%{background:transparent}}
   /* ---- quick add + filters ---- */
-  .toolbar.qa{margin-top:6px}
-  .toolbar.qa #qaHelpBtn{border-left:0;padding:0 12px}
-  .qa-help{font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-top:0;padding:8px 10px;line-height:1.7}
-  .qa-help code{font:inherit;color:var(--ink);background:var(--accent-soft);padding:0 4px}
-  .qa-msg{font-size:11px;color:var(--muted);min-height:16px;margin:4px 0 6px;letter-spacing:.02em}
   .filters{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-bottom:10px}
   .filters #search{flex:1;min-width:220px}
   .chips{display:flex;flex-wrap:wrap}
@@ -446,6 +440,24 @@
   .htable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line);padding:3px 4px}
   .htable td{border-bottom:1px dashed var(--soft);padding:3px 4px}
   @media (max-width:760px){ .ts-text{max-width:160px} .filters #search{min-width:0;flex-basis:100%} .toast{bottom:10px} }
+
+  /* ---- v1.20: theme menu + title help ---- */
+  .themes{align-items:stretch}
+  .themesel{display:flex;align-items:center;gap:8px;padding:0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);cursor:pointer}
+  .themesel select{font:inherit;font-size:12px;text-transform:none;letter-spacing:.02em;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:0;padding:4px 6px;cursor:pointer;outline:none}
+  .themesel select:focus{box-shadow:inset 0 -2px 0 var(--ink)}
+  #appTitle{position:relative;cursor:help;user-select:none}
+  #appTitle .qmark{display:inline-grid;place-content:center;width:15px;height:15px;border:1px solid var(--muted);color:var(--muted);font-size:10px;font-weight:700;letter-spacing:0;margin-left:2px}
+  #appTitle:hover .qmark, #appTitle:focus-visible .qmark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .helptip{position:absolute;left:-1px;top:100%;z-index:70;width:min(420px, 92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:5px 5px 0 var(--ink);padding:10px 12px;display:none;flex-direction:column;gap:5px;font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1.45;cursor:default;pointer-events:none}
+  .helptip b{text-transform:uppercase;letter-spacing:.06em;font-size:10px;color:var(--muted);font-weight:700}
+  .helptip .ht::before{content:"· ";color:var(--muted)}
+  #appTitle:hover .helptip, #appTitle:focus-visible .helptip{display:flex}
+  @media (hover:none){ #appTitle:hover .helptip{display:none} }
+  .helplist{margin:4px 0 0;padding-left:18px;font-size:12px;line-height:1.55}
+  .helplist li{margin-bottom:3px}
+  :root[data-theme="grim"] .themesel select{font-family:var(--serif)}
+  @media (max-width:760px){ .themes{border-top:1px solid var(--line)} .themesel{flex:1;justify-content:space-between;padding:6px 10px} .themesel select{flex:1;max-width:220px} }
   .hint{color:var(--muted);font-size:11px;margin:0 0 14px}
   .dot{width:9px;height:9px;background:var(--c);flex:none;outline:1px solid var(--line)}
 </style>
@@ -453,7 +465,17 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Weekly To-Do</h1>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="qmark" aria-hidden="true">?</span>
+      <span class="helptip" role="tooltip">
+        <b>Quick tips</b> — click the title for the full guide
+        <span class="ht">Unfinished tasks roll into next week automatically</span>
+        <span class="ht">P– sets priority 1–5 (right-click lowers)</span>
+        <span class="ht">+SUB subtask · NOTE reminder · WAIT park it · ⋯ due date, repeat, move</span>
+        <span class="ht">Drag ⠿ to another project · drag a project header to reorder</span>
+        <span class="ht">FLIP a card for project notes + weekly summary</span>
+        <span class="ht">EDIT or double-click to edit · Enter saves · Esc cancels · Ctrl+Z undoes</span>
+      </span>
+    </h1>
     <div class="player" id="player">
       <button class="viz" id="viz" title="Show playlist" aria-label="Show playlist"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></button>
       <button class="pbtn" id="pPrev" title="Previous track">|◀</button>
@@ -469,12 +491,16 @@
       <button id="next" title="Next week">›</button>
       <button id="today">This week</button>
       <div class="themes" id="themes">
-        <button data-theme="light" title="Light mode">Light</button>
-        <button data-theme="dark" title="Dark mode">Dark</button>
-        <button data-theme="terminal" title="Terminal mode">Term</button>
-        <button data-theme="grim" title="Grimdark gothic mode">Grim</button>
-        <button data-theme="color" title="Colorful mode">Color</button>
-        <button data-theme="colordark" title="Colorful dark mode">Color ☾</button>
+        <label class="themesel" title="Choose a theme"><span>Theme</span>
+          <select id="themeSel" aria-label="Theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="terminal">Terminal</option>
+            <option value="grim">Grim</option>
+            <option value="color">Color</option>
+            <option value="colordark">Color ☾ (dark)</option>
+          </select>
+        </label>
       </div>
     </div>
   </header>
@@ -493,26 +519,11 @@
     <input type="text" id="newProj" placeholder="Add a project (e.g. New Client Onboarding)…">
     <button class="primary" id="addProj">Add project</button>
   </div>
-  <div class="toolbar qa">
-    <input type="text" id="quickAdd" placeholder="Quick add: Order filters !4 #SABF-10 due:fri wait:Purchasing" autocomplete="off">
-    <button class="primary" id="quickAddBtn">Add task</button>
-    <button id="qaHelpBtn" title="How quick add works">?</button>
-  </div>
-  <div class="qa-help" id="qaHelp" hidden>
-    <b>Quick add</b> — type the task, then any of these anywhere in the line:
-    <code>!1</code>–<code>!5</code> priority · <code>#project</code> (first letters are enough, e.g. <code>#exact</code>) ·
-    <code>due:fri</code> / <code>due:tomorrow</code> / <code>due:12/15</code> / <code>due:+3d</code> ·
-    <code>repeat:weekly</code> / <code>repeat:biweekly</code> / <code>repeat:monthly</code> ·
-    <code>wait:who or what</code> · <code>note:anything after this is the note</code>.
-    No #project = the first project.
-  </div>
-  <div class="qa-msg" id="qaMsg"></div>
   <div class="filters">
     <input type="text" id="search" placeholder="Search tasks, notes, subtasks, part numbers…" autocomplete="off">
     <div class="chips" id="chips"><button data-f="all" class="on">All</button><button data-f="high">P4–P5</button><button data-f="waiting">Waiting</button><button data-f="notes">Has notes</button><button data-f="due">Has due date</button><button data-f="repeat">Repeating</button></div>
     <span class="fcount" id="fcount"></span>
   </div>
-  <p class="hint">Unfinished tasks roll into next week automatically · Quick add with !4 #project due:fri · Click P– on a task to set priority 1–5 (right-click lowers) · ⋯ on a task sets a due date, repeat or moves it · Drag ⠿ on a task to another project · Ctrl+Z undoes · FLIP a card for a copy-ready weekly summary · Drag a project by its header to reorder · +SUB adds subtasks · NOTE adds a reminder · WAIT parks a task you can't finish yet · EDIT (or double-click) to edit · Enter saves · Shift+Enter adds a line · Esc cancels.</p>
 
   <div class="grid" id="grid"></div>
 
@@ -842,51 +853,6 @@
       case 'repeat': return !!t.repeat;
       default: return true;
     }
-  }
-
-  // ---------- quick add ----------
-  const norm = x => x.toLowerCase().replace(/[^a-z0-9]/g, '');
-  function findProject(tok){
-    const act = state.projects.filter(p => !p.archived), n = norm(tok);
-    return act.find(p => norm(p.name) === n) || act.find(p => norm(p.name).startsWith(n)) || act.find(p => norm(p.name).includes(n)) || null;
-  }
-  const DOW = ['sun','mon','tue','wed','thu','fri','sat'];
-  function parseDue(v){
-    v = v.toLowerCase();
-    if (v === 'today') return TODAY;
-    if (v === 'tomorrow' || v === 'tmr' || v === 'tom') return addDays(TODAY, 1);
-    if (v === 'nextweek') return addWeeks(THIS_WEEK, 1);
-    let m;
-    if ((m = v.match(/^\+?(\d+)d$/))) return addDays(TODAY, +m[1]);
-    if ((m = v.match(/^\+?(\d+)w$/))) return addDays(TODAY, 7 * +m[1]);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
-    if ((m = v.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/))){
-      const now = parse(TODAY); let y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : now.getFullYear();
-      let d = new Date(y, +m[1] - 1, +m[2]);
-      if (!m[3] && key(d) < TODAY) d = new Date(y + 1, +m[1] - 1, +m[2]);
-      return key(d);
-    }
-    const i = DOW.findIndex(d => v.startsWith(d));
-    if (i >= 0){ const now = parse(TODAY); let diff = (i - now.getDay() + 7) % 7; return addDays(TODAY, diff); }
-    return null;
-  }
-  function parseRepeat(v){
-    v = v.toLowerCase();
-    if (/^(weekly|week|w|1w)$/.test(v)) return 'weekly';
-    if (/^(biweekly|2w|fortnightly|every2weeks)$/.test(v)) return 'biweekly';
-    if (/^(monthly|month|m|1m)$/.test(v)) return 'monthly';
-    return null;
-  }
-  function parseQuick(str){
-    let text = ' ' + str + ' ', out = { pr: 0, proj: null, projTok: null, wait: null, due: null, dueTok: null, rep: null, repTok: null, note: null };
-    const nm = text.match(/\snote:([\s\S]*)$/i); if (nm){ out.note = nm[1].trim(); text = text.slice(0, nm.index) + ' '; }
-    const wm = text.match(/\swait:(.*?)(?=\s(?:![1-5]|#\S|due:|repeat:)|\s*$)/i); if (wm){ out.wait = wm[1].trim(); text = text.replace(wm[0], ' '); }
-    text = text.replace(/\s!([1-5])(?=\s)/, (m, a) => { out.pr = +a; return ' '; });
-    text = text.replace(/\s#(\S+)/, (m, a) => { out.projTok = a; out.proj = findProject(a); return ' '; });
-    text = text.replace(/\sdue:(\S+)/i, (m, a) => { out.dueTok = a; out.due = parseDue(a); return ' '; });
-    text = text.replace(/\srepeat:(\S+)/i, (m, a) => { out.repTok = a; out.rep = parseRepeat(a); return ' '; });
-    out.text = text.replace(/\s+/g, ' ').trim();
-    return out;
   }
 
   // ---------- panels (Trash, History) ----------
@@ -1472,39 +1438,6 @@
     if (e.key === 'Escape' && !panelModal.hidden) panelModal.hidden = true;
   });
 
-  // quick add
-  const qa = document.getElementById('quickAdd'), qaMsg = document.getElementById('qaMsg');
-  function quickAdd(){
-    const raw = qa.value.trim(); if (!raw) return;
-    const q = parseQuick(raw);
-    if (!q.text){ qaMsg.textContent = 'Type the task text too.'; return; }
-    let p = q.proj, notes = [];
-    if (!p){
-      p = state.projects.find(x => !x.archived);
-      if (!p){ p = { id: uid(), name: 'Inbox', color: PALETTE[state.projects.length % PALETTE.length], archived: false }; state.projects.push(p); }
-      if (q.projTok) notes.push(`no project matches #${q.projTok}`);
-    }
-    const t = { id: uid(), projectId: p.id, text: q.text, createdWeek: week, doneWeek: null, order: Date.now(), subtasks: [] };
-    if (q.pr) t.priority = q.pr;
-    if (q.due) t.due = q.due; else if (q.dueTok) notes.push(`didn't understand due:${q.dueTok}`);
-    if (q.rep) t.repeat = q.rep; else if (q.repTok) notes.push(`didn't understand repeat:${q.repTok}`);
-    if (q.wait !== null) t.wait = { on: q.wait, until: '', since: TODAY };
-    if (q.note) t.note = q.note;
-    state.tasks.push(t); flipped.delete(p.id);
-    save(); render();
-    const bits = [`Added to ${p.name}`];
-    if (t.priority) bits.push('P' + t.priority);
-    if (t.due) bits.push('due ' + shortDate(t.due));
-    if (t.repeat) bits.push('repeats ' + REPEAT_LABEL[t.repeat]);
-    if (t.wait) bits.push(t.wait.on ? 'waiting on ' + t.wait.on : 'waiting');
-    if (t.note) bits.push('with a note');
-    qaMsg.textContent = bits.join(' · ') + (notes.length ? ' — ' + notes.join('; ') : '');
-    qa.value = '';
-  }
-  document.getElementById('quickAddBtn').onclick = quickAdd;
-  qa.onkeydown = e => { if (e.key === 'Enter') quickAdd(); if (e.key === 'Escape'){ qa.value = ''; qaMsg.textContent = ''; } };
-  document.getElementById('qaHelpBtn').onclick = () => { const h = document.getElementById('qaHelp'); h.hidden = !h.hidden; };
-
   // search + filter chips
   const search = document.getElementById('search');
   search.addEventListener('input', () => { filterQ = search.value.trim().toLowerCase(); render(); });
@@ -2026,19 +1959,58 @@
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
   }
 
+  // ---------- help (hover the title for tips, click for the full guide) ----------
+  function showHelp(){
+    openPanel('How to use Weekly To-Do', body => {
+      const sec = (title, items) => '<div class="back-label" style="margin-top:8px">' + title + '</div><ul class="helplist">' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
+      body.innerHTML =
+        sec('The week', [
+          'Unfinished tasks roll into next week automatically — a <b>rolled over</b> tag shows how many weeks.',
+          '<b>‹ ›</b> move between weeks; <b>This week</b> jumps back. The <b>Today</b> box lists overdue, due-today and follow-up tasks.',
+          'The bar shows how much of this week is done, with the percentage beside it.'
+        ]) +
+        sec('Tasks', [
+          'Type in a project\'s <b>Add a task…</b> box and press Enter. Tick the box when it\'s done.',
+          '<b>P–</b> sets priority 1–5: click to raise, right-click (or press and hold on a phone) to lower.',
+          '<b>+SUB</b> adds subtasks · <b>NOTE</b> adds a reminder (not a to-do) · <b>WAIT</b> parks a task you can\'t finish yet, with an optional follow-up date.',
+          '<b>⋯</b> sets a due date, makes it repeat (weekly, every 2 weeks, monthly) or moves it to another project.',
+          '<b>EDIT</b> or double-click to edit · Enter saves · Shift+Enter adds a line · Esc cancels.',
+          '<b>DEL</b> sends a task to <b>Trash</b> (kept 30 days). <b>↶ Undo</b> or Ctrl+Z reverses any change.'
+        ]) +
+        sec('Projects', [
+          'Add one with the box at the top. Click the colored square to change its color.',
+          'Drag a project by its header to reorder (↑ ↓ on touch screens). Drag a task\'s <b>⠿</b> handle onto another project to move it.',
+          '<b>FLIP</b> turns a card over: project notes, plus a copy-ready weekly summary with format options. <b>Copy all summaries</b> at the bottom copies every project.',
+          '<b>×</b> removes a project; restore it from <b>Removed projects</b>, or delete it to Trash.'
+        ]) +
+        sec('Finding things', [
+          'Search matches task text, notes, subtasks and waiting reasons. The filter buttons narrow to P4–P5, waiting, notes, due dates or repeating tasks.',
+          '<b>History</b> shows your completion % for past weeks and how long tasks have been waiting.'
+        ]) +
+        sec('Everything else', [
+          'Choose a look from the <b>Theme</b> menu.',
+          '<b>☁ Sign in to sync</b> keeps your phone and computer in step. <b>Export / Import backup</b> saves your list as a file.',
+          '<b>♪ List</b> opens the music playlist (YouTube links or your own music files).'
+        ]);
+    });
+  }
+  const appTitle = document.getElementById('appTitle');
+  appTitle.addEventListener('click', () => { appTitle.blur(); showHelp(); });
+  appTitle.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); appTitle.blur(); showHelp(); } });
+
   // ---------- themes: light / dark / terminal ----------
   const THEME_KEY = 'weekly-todo-theme';
-  const themeBtns = document.querySelectorAll('#themes button');
+  const themeSel = document.getElementById('themeSel');
   const systemDark = () => window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   let theme = null;
   try { theme = localStorage.getItem(THEME_KEY); } catch(e){}
   function applyTheme(){
     const current = theme || (systemDark() ? 'dark' : 'light');
     document.documentElement.dataset.theme = current;
-    themeBtns.forEach(b => b.classList.toggle('on', b.dataset.theme === current));
+    themeSel.value = current;
   }
-  themeBtns.forEach(b => b.onclick = () => {
-    theme = b.dataset.theme;
+  themeSel.addEventListener('change', () => {
+    theme = themeSel.value;
     try { localStorage.setItem(THEME_KEY, theme); } catch(e){}
     applyTheme();
   });
