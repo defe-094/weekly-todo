@@ -555,6 +555,11 @@
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     :root[data-theme="glass"]{ --card:rgba(255,255,255,.86); }
   }
+  /* ---- v1.25: arrange themes ---- */
+  .themerow .tnum{width:22px;flex:none;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+  .themerow.current .ptext{font-weight:700}
+  .themerow button:disabled{opacity:.3;cursor:default}
+  .themerow button:disabled:hover{background:var(--card);color:var(--ink)}
   .hint{color:var(--muted);font-size:11px;margin:0 0 14px}
   .dot{width:9px;height:9px;background:var(--c);flex:none;outline:1px solid var(--line)}
 </style>
@@ -562,7 +567,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.24</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.25</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -589,15 +594,7 @@
       <button id="today">This week</button>
       <div class="themes" id="themes">
         <label class="themesel" title="Choose a theme"><span>Theme</span>
-          <select id="themeSel" aria-label="Theme">
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-            <option value="terminal">Terminal</option>
-            <option value="grim">Grim</option>
-            <option value="color">Color</option>
-            <option value="colordark">Color ☾ (dark)</option>
-            <option value="glass">Glass</option>
-          </select>
+          <select id="themeSel" aria-label="Theme"></select>
         </label>
       </div>
     </div>
@@ -2222,6 +2219,53 @@
   // ---------- themes: light / dark / terminal ----------
   const THEME_KEY = 'weekly-todo-theme';
   const themeSel = document.getElementById('themeSel');
+  // Theme list. Values stay the same as before (so saved choices keep working); only labels changed.
+  const THEMES = [
+    { v: 'light', label: 'Light' }, { v: 'dark', label: 'Dark' }, { v: 'terminal', label: 'Terminal' },
+    { v: 'grim', label: 'Grim' }, { v: 'color', label: 'Spectrum' }, { v: 'colordark', label: 'Dark Spectrum' },
+    { v: 'glass', label: 'Glass' }
+  ];
+  const ORDER_KEY = 'weekly-todo-theme-order';
+  function themeOrder(){
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); } catch(e){}
+    const known = THEMES.map(t => t.v);
+    const order = saved.filter(v => known.includes(v));
+    known.forEach(v => { if (!order.includes(v)) order.push(v); });   // new themes go at the end
+    return order;
+  }
+  function buildThemeMenu(){
+    const label = v => THEMES.find(t => t.v === v).label;
+    themeSel.innerHTML = themeOrder().map(v => `<option value="${v}">${label(v)}</option>`).join('')
+      + '<option disabled>──────────</option><option value="__arrange">⇅ Arrange themes…</option>';
+  }
+  function showArrangeThemes(){
+    openPanel('Arrange themes', body => {
+      const order = themeOrder();
+      const p0 = document.createElement('p'); p0.className = 'mtext';
+      p0.textContent = 'Move themes up or down to set their order in the Theme menu. Saved on this device.';
+      body.appendChild(p0);
+      const list = document.createElement('div'); list.className = 'plist';
+      const save = o => { try { localStorage.setItem(ORDER_KEY, JSON.stringify(o)); } catch(e){} buildThemeMenu(); applyTheme(); panelRefresh(); };
+      order.forEach((v, i) => {
+        const t = THEMES.find(x => x.v === v);
+        const row = document.createElement('div'); row.className = 'prow themerow' + (v === (document.documentElement.dataset.theme) ? ' current' : '');
+        row.innerHTML = '<span class="tnum"></span><div class="pmain"><div class="ptext"></div></div><button data-a="up" title="Move up">↑</button><button data-a="down" title="Move down">↓</button>';
+        row.querySelector('.tnum').textContent = (i + 1) + '.';
+        row.querySelector('.ptext').textContent = t.label + (v === document.documentElement.dataset.theme ? '  · in use' : '');
+        const up = row.querySelector('[data-a="up"]'), dn = row.querySelector('[data-a="down"]');
+        up.disabled = i === 0; dn.disabled = i === order.length - 1;
+        up.onclick = () => { const o = order.slice(); [o[i - 1], o[i]] = [o[i], o[i - 1]]; save(o); };
+        dn.onclick = () => { const o = order.slice(); [o[i + 1], o[i]] = [o[i], o[i + 1]]; save(o); };
+        list.appendChild(row);
+      });
+      body.appendChild(list);
+      const reset = document.createElement('button'); reset.textContent = 'Reset to default order';
+      reset.onclick = () => { try { localStorage.removeItem(ORDER_KEY); } catch(e){} buildThemeMenu(); applyTheme(); panelRefresh(); };
+      body.appendChild(reset);
+    });
+  }
+  buildThemeMenu();
   const systemDark = () => window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   let theme = null;
   try { theme = localStorage.getItem(THEME_KEY); } catch(e){}
@@ -2231,6 +2275,7 @@
     themeSel.value = current;
   }
   themeSel.addEventListener('change', () => {
+    if (themeSel.value === '__arrange'){ applyTheme(); showArrangeThemes(); return; }
     theme = themeSel.value;
     try { localStorage.setItem(THEME_KEY, theme); } catch(e){}
     applyTheme();
