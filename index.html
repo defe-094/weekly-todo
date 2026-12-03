@@ -44,33 +44,41 @@
   :root[data-theme="terminal"] button:hover, :root[data-theme="terminal"] .themes button.on, :root[data-theme="terminal"] button.primary{text-shadow:none}
   @keyframes blink{50%{opacity:0}}
   /* ---- color theme: Light's font and layout, with color ---- */
+  :root[data-theme="colordark"]{ --bg:#111214; --card:#1a1b1e; --ink:#ececec; --muted:#9a9a9a; --line:#d8d8d8; --soft:#34363b;
+    --accent:#ececec; --accent-soft:#25272b; --done:#6f7176; --roll:#1a1b1e; --roll-soft:#ffd84d; --dot:#d8d8d8; --dot-op:.32;
+    --p1:#4c95ff; --p2:#26c06a; --p3:#ffd21f; --p4:#ff8a2a; --p5:#ff4b4b; color-scheme:dark; }
+  :root[data-theme="colordark"] .pct{color:hsl(var(--h, 0) 90% 58%) !important}
+  :root[data-theme="colordark"] #sRoll{text-shadow:none !important}
+  :root[data-theme="colordark"] #sWait{color:#b58cff !important}
+  :root[data-theme="colordark"] .wtag{border-color:#b58cff !important;color:#c9a8ff !important}
+  :root[data-theme="colordark"] .wtag.due{color:#fff !important}
   :root[data-theme="color"]{ --bg:#f4f3ee; --card:#fbfaf6; --ink:#151515; --muted:#6d6b66; --line:#151515; --soft:#d9d6cd;
     --accent:#151515; --accent-soft:#eceae2; --done:#9a978f; --roll:#5a3d00; --roll-soft:#ffd84d; --dot:#151515; --dot-op:.5;
     --p1:#2f7de1; --p2:#1f9d55; --p3:#e8b800; --p4:#f07c1b; --p5:#dc2f2f; }
-  :root[data-theme="color"] .pri[data-p="1"]{background:var(--p1);border:1px solid var(--p1);color:#fff;font-weight:700}
-  :root[data-theme="color"] .pri[data-p="2"]{background:var(--p2);border:1px solid var(--p2);color:#fff;font-weight:700}
-  :root[data-theme="color"] .pri[data-p="3"]{background:var(--p3);border:1px solid var(--p3);color:#151515;font-weight:700;line-height:14px}
-  :root[data-theme="color"] .pri[data-p="4"]{background:var(--p4);border:1px solid var(--p4);color:#fff;font-weight:800}
-  :root[data-theme="color"] .pri[data-p="5"]{background:var(--p5);border:1px solid var(--p5);color:#fff;font-weight:800;outline:1px solid var(--p5);outline-offset:1px}
-  :root[data-theme="color"] .row[data-p="1"] .txt{color:var(--ink)}
-  :root[data-theme="color"] .row[data-p="3"]{box-shadow:inset 2px 0 0 var(--p3)}
-  :root[data-theme="color"] .row[data-p="4"]{box-shadow:inset 3px 0 0 var(--p4)}
-  :root[data-theme="color"] .row[data-p="5"]{box-shadow:inset 4px 0 0 var(--p5)}
-  :root[data-theme="color"] .row.done{box-shadow:none}
-  :root[data-theme="color"] .row input[type=checkbox]:checked{background:var(--p2);border-color:var(--p2)}
-  :root[data-theme="color"] .row input[type=checkbox]:checked::after{background:#fff}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .pri[data-p="1"]{background:var(--p1);border:1px solid var(--p1);color:#fff;font-weight:700}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .pri[data-p="2"]{background:var(--p2);border:1px solid var(--p2);color:#fff;font-weight:700}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .pri[data-p="3"]{background:var(--p3);border:1px solid var(--p3);color:#151515;font-weight:700;line-height:14px}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .pri[data-p="4"]{background:var(--p4);border:1px solid var(--p4);color:#fff;font-weight:800}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .pri[data-p="5"]{background:var(--p5);border:1px solid var(--p5);color:#fff;font-weight:800;outline:1px solid var(--p5);outline-offset:1px}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .row[data-p="1"] .txt{color:var(--ink)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .row[data-p="3"]{box-shadow:inset 2px 0 0 var(--p3)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .row[data-p="4"]{box-shadow:inset 3px 0 0 var(--p4)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .row[data-p="5"]{box-shadow:inset 4px 0 0 var(--p5)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .row.done{box-shadow:none}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .row input[type=checkbox]:checked{background:var(--p2);border-color:var(--p2)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .row input[type=checkbox]:checked::after{background:#fff}
   /* full red → yellow → green scale stretched across the whole bar; the fill shows the part reached so far */
-  :root[data-theme="color"] #sBar{background-image:linear-gradient(90deg, #ff2a2a 0%, #ff7a00 25%, #ffe000 50%, #9be600 75%, #00c853 100%);background-size:var(--bgsize, 100%) 100%;background-repeat:no-repeat}
-  :root[data-theme="color"] .pct{color:hsl(var(--h, 0) 90% 40%)}
-  :root[data-theme="color"] #sDone{color:var(--p2)}
-  :root[data-theme="color"] #sOpen{color:var(--p1)}
-  :root[data-theme="color"] #sWait{color:#8a4fd8}
-  :root[data-theme="color"] #sRoll{color:#ffc400;text-shadow:0 1px 0 rgba(0,0,0,.28)}
-  :root[data-theme="color"] .wtag{border-color:#8a4fd8;color:#6b35b8}
-  :root[data-theme="color"] .wtag.due{background:var(--p5);border-color:var(--p5);color:#fff}
-  :root[data-theme="color"] .note .nmark{color:var(--p1)}
-  :root[data-theme="color"] .themes button.on{background:var(--card);color:var(--p2);font-weight:800}
-  :root[data-theme="color"] .themes button.on:hover{background:var(--card);color:var(--p2)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) #sBar{background-image:linear-gradient(90deg, #ff2a2a 0%, #ff7a00 25%, #ffe000 50%, #9be600 75%, #00c853 100%);background-size:var(--bgsize, 100%) 100%;background-repeat:no-repeat}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .pct{color:hsl(var(--h, 0) 90% 40%)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) #sDone{color:var(--p2)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) #sOpen{color:var(--p1)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) #sWait{color:#8a4fd8}
+  :root:is([data-theme="color"],[data-theme="colordark"]) #sRoll{color:#ffc400;text-shadow:0 1px 0 rgba(0,0,0,.28)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .wtag{border-color:#8a4fd8;color:#6b35b8}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .wtag.due{background:var(--p5);border-color:var(--p5);color:#fff}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .note .nmark{color:var(--p1)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .themes button.on{background:var(--card);color:var(--p2);font-weight:800}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .themes button.on:hover{background:var(--card);color:var(--p2)}
   /* ---- grim theme: gothic, brass, crimson, bone (original styling) ---- */
   :root[data-theme="grim"]{ --bg:#0b0907; --card:#16120d; --ink:#e0cfa3; --muted:#8f7d57; --line:#a8823a; --soft:#3b2f1e;
     --accent-soft:#231b12; --done:#6e604a; --roll:#f1e3bf; --roll-soft:#7d1515; --dot:#a8823a; --dot-op:.42;
@@ -355,6 +363,89 @@
     .footer button + button{border-left:1px solid var(--line)}
     .footer span{margin-left:0;width:100%}
   }
+  /* ---- v1.19: Today strip ---- */
+  .todaystrip{background:var(--card);border:1px solid var(--line);margin:-4px 0 16px;padding:8px 10px}
+  .ts-head{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:6px}
+  .ts-head span{color:var(--muted);font-weight:400;margin-left:8px}
+  .ts-items{display:flex;flex-wrap:wrap;gap:6px}
+  .ts-item{display:flex;align-items:center;gap:6px;max-width:100%;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 8px;text-align:left}
+  .ts-item:hover{background:var(--accent-soft);color:var(--ink)}
+  .ts-dot{width:9px;height:9px;background:var(--c);outline:1px solid var(--line);flex:none}
+  .ts-proj{color:var(--muted);flex:none}
+  .ts-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
+  .ts-why{font-size:10px;padding:0 5px;border:1px solid var(--ink);text-transform:uppercase;letter-spacing:.06em;flex:none}
+  .ts-item.over .ts-why{background:var(--ink);color:var(--bg);font-weight:800}
+  .ts-item.follow .ts-why{border-style:dashed}
+  li.flash > .row{animation:flash 1.6s ease-out}
+  @keyframes flash{0%,30%{background:var(--roll-soft)}100%{background:transparent}}
+  /* ---- quick add + filters ---- */
+  .toolbar.qa{margin-top:6px}
+  .toolbar.qa #qaHelpBtn{border-left:0;padding:0 12px}
+  .qa-help{font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-top:0;padding:8px 10px;line-height:1.7}
+  .qa-help code{font:inherit;color:var(--ink);background:var(--accent-soft);padding:0 4px}
+  .qa-msg{font-size:11px;color:var(--muted);min-height:16px;margin:4px 0 6px;letter-spacing:.02em}
+  .filters{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-bottom:10px}
+  .filters #search{flex:1;min-width:220px}
+  .chips{display:flex;flex-wrap:wrap}
+  .chips button{font-size:11px;padding:4px 9px}
+  .chips button + button{border-left:0}
+  .chips button.on{background:var(--ink);color:var(--bg)}
+  .fcount{align-self:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .proj.nomatch{opacity:.55}
+  /* ---- task tags: due + repeat ---- */
+  .dtag, .rtag{display:inline-block;max-width:100%;font-size:10px;line-height:1.5;padding:0 5px;margin:2px 0 0 8px;border:1px solid var(--ink);color:var(--ink);text-transform:uppercase;letter-spacing:.06em;white-space:normal;vertical-align:1px;font-weight:400;font-style:normal;box-sizing:border-box}
+  .dtag{cursor:pointer}
+  .dtag.today{border-width:2px;font-weight:700}
+  .dtag.over{background:var(--ink);color:var(--bg);font-weight:800}
+  .rtag{border-style:dotted;color:var(--muted);border-color:var(--muted)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .dtag.today{border-color:var(--p4);color:var(--p4)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .dtag.over{background:var(--p5);border-color:var(--p5);color:#fff}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .rtag{border-color:var(--p1);color:var(--p1)}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .ts-item.over .ts-why{background:var(--p5);border-color:var(--p5);color:#fff}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .ts-item.today .ts-why{border-color:var(--p4);color:var(--p4)}
+  :root[data-theme="grim"] .dtag.over, :root[data-theme="grim"] .ts-item.over .ts-why{background:#7d1515;color:#f1e3bf;border-color:var(--line)}
+  /* ---- drag a task to another project ---- */
+  .tgrip{flex:none;cursor:grab;color:var(--muted);opacity:0;font-size:12px;line-height:1.6;margin:0 -4px 0 -6px;user-select:none}
+  .row:hover .tgrip{opacity:.8}
+  .proj.task-drop{outline:3px dashed var(--ink);outline-offset:3px}
+  li.dragging{opacity:.35}
+  @media (hover:none){ .tgrip{display:none} }
+  .detailedit select{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:0;outline:none;text-transform:none;max-width:160px}
+  .detailedit .waitdate{border-left:1px solid var(--line);margin-right:6px;margin-bottom:4px;padding:3px 6px}
+  /* ---- project notes + copy format on the card back ---- */
+  .pnotes{width:100%;min-height:54px;font:inherit;font-size:12px;line-height:1.5;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:6px 8px;resize:none;overflow:hidden;outline:none;white-space:pre-wrap}
+  .pnotes:focus{box-shadow:inset 0 -2px 0 var(--ink)}
+  .pnote-mark{font-size:12px;color:var(--muted);flex:none}
+  .copyprefs{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;align-items:center}
+  .copyprefs label{display:flex;align-items:center;gap:4px;cursor:pointer}
+  .copyprefs select{font:inherit;font-size:11px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:1px 4px;text-transform:none}
+  .copyprefs input[type=checkbox]{accent-color:var(--ink);margin:0}
+  /* ---- toast ---- */
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:90;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;font-size:12px;box-shadow:4px 4px 0 var(--muted);max-width:calc(100vw - 24px)}
+  .toast[hidden]{display:none}
+  .toast button{background:var(--bg);color:var(--ink);border-color:var(--bg);font-size:11px;padding:3px 9px}
+  .toast button.ghost{background:transparent;color:var(--bg);border-color:transparent}
+  /* ---- panels: trash + history ---- */
+  .mpanel.wide{max-width:640px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+  .mpanel.wide .mbody{overflow:auto}
+  .plist{display:flex;flex-direction:column;border-top:1px solid var(--soft)}
+  .prow{display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:1px solid var(--soft)}
+  .pmain{flex:1;min-width:0}
+  .ptext{font-size:13px;overflow-wrap:anywhere}
+  .psub{font-size:11px;color:var(--muted)}
+  .prow button{font-size:11px;padding:3px 8px;flex:none}
+  .pdays{font-size:13px;flex:none}
+  .hchart{width:100%;height:auto;display:block;margin:6px 0 10px}
+  .hchart .hbar{fill:var(--ink)}
+  .hchart .hlabel{font:700 10px var(--mono);fill:var(--ink);text-anchor:middle}
+  .hchart .haxis{font:9px var(--mono);fill:var(--muted);text-anchor:middle}
+  .hchart .hbase{stroke:var(--line);stroke-width:1}
+  :root:is([data-theme="color"],[data-theme="colordark"]) .hchart .hbar{fill:hsl(var(--hh) 75% 48%)}
+  :root[data-theme="grim"] .hchart .hbar{fill:#8e1818}
+  .htable{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+  .htable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line);padding:3px 4px}
+  .htable td{border-bottom:1px dashed var(--soft);padding:3px 4px}
+  @media (max-width:760px){ .ts-text{max-width:160px} .filters #search{min-width:0;flex-basis:100%} .toast{bottom:10px} }
   .hint{color:var(--muted);font-size:11px;margin:0 0 14px}
   .dot{width:9px;height:9px;background:var(--c);flex:none;outline:1px solid var(--line)}
 </style>
@@ -383,6 +474,7 @@
         <button data-theme="terminal" title="Terminal mode">Term</button>
         <button data-theme="grim" title="Grimdark gothic mode">Grim</button>
         <button data-theme="color" title="Colorful mode">Color</button>
+        <button data-theme="colordark" title="Colorful dark mode">Color ☾</button>
       </div>
     </div>
   </header>
@@ -395,11 +487,32 @@
     <div class="barbox"><div class="bar"><i id="sBar" style="width:0"></i></div><b class="pct" id="sPct" title="Share of this week's tasks that are done">0%</b></div>
   </div>
 
+  <div class="todaystrip" id="todayStrip" hidden></div>
+
   <div class="toolbar">
     <input type="text" id="newProj" placeholder="Add a project (e.g. New Client Onboarding)…">
     <button class="primary" id="addProj">Add project</button>
   </div>
-  <p class="hint">Unfinished tasks roll into next week automatically · Click P– on a task to set priority 1–5 (right-click lowers) · FLIP a card for a copy-ready weekly summary · Drag a project by its header to reorder · +SUB adds subtasks · NOTE adds a reminder · WAIT parks a task you can't finish yet · EDIT (or double-click) to edit · Enter saves · Shift+Enter adds a line · Esc cancels.</p>
+  <div class="toolbar qa">
+    <input type="text" id="quickAdd" placeholder="Quick add: Order filters !4 #SABF-10 due:fri wait:Purchasing" autocomplete="off">
+    <button class="primary" id="quickAddBtn">Add task</button>
+    <button id="qaHelpBtn" title="How quick add works">?</button>
+  </div>
+  <div class="qa-help" id="qaHelp" hidden>
+    <b>Quick add</b> — type the task, then any of these anywhere in the line:
+    <code>!1</code>–<code>!5</code> priority · <code>#project</code> (first letters are enough, e.g. <code>#exact</code>) ·
+    <code>due:fri</code> / <code>due:tomorrow</code> / <code>due:12/15</code> / <code>due:+3d</code> ·
+    <code>repeat:weekly</code> / <code>repeat:biweekly</code> / <code>repeat:monthly</code> ·
+    <code>wait:who or what</code> · <code>note:anything after this is the note</code>.
+    No #project = the first project.
+  </div>
+  <div class="qa-msg" id="qaMsg"></div>
+  <div class="filters">
+    <input type="text" id="search" placeholder="Search tasks, notes, subtasks, part numbers…" autocomplete="off">
+    <div class="chips" id="chips"><button data-f="all" class="on">All</button><button data-f="high">P4–P5</button><button data-f="waiting">Waiting</button><button data-f="notes">Has notes</button><button data-f="due">Has due date</button><button data-f="repeat">Repeating</button></div>
+    <span class="fcount" id="fcount"></span>
+  </div>
+  <p class="hint">Unfinished tasks roll into next week automatically · Quick add with !4 #project due:fri · Click P– on a task to set priority 1–5 (right-click lowers) · ⋯ on a task sets a due date, repeat or moves it · Drag ⠿ on a task to another project · Ctrl+Z undoes · FLIP a card for a copy-ready weekly summary · Drag a project by its header to reorder · +SUB adds subtasks · NOTE adds a reminder · WAIT parks a task you can't finish yet · EDIT (or double-click) to edit · Enter saves · Shift+Enter adds a line · Esc cancels.</p>
 
   <div class="grid" id="grid"></div>
 
@@ -409,6 +522,9 @@
     <button id="exportBtn">Export backup</button>
     <button id="importBtn">Import backup</button>
     <button id="copyAllBtn" title="Copy the summary of every project for the week shown">Copy all summaries</button>
+    <button id="undoBtn" title="Undo the last change (Ctrl+Z)" disabled>↶ Undo</button>
+    <button id="trashBtn" title="Deleted tasks and projects, kept for 30 days">Trash</button>
+    <button id="historyBtn" title="Completion history of past weeks">History</button>
     <input type="file" id="importFile" accept="application/json" hidden>
     <button id="syncBtn">☁ Sign in to sync</button>
     <span id="saveNote"></span>
@@ -425,6 +541,13 @@
   <div class="dock-msg" id="dockMsg"></div>
   <ul class="tracks" id="tracks"></ul>
 </div>
+<div class="modal" id="panelModal" hidden>
+  <div class="mpanel wide">
+    <div class="dock-head"><span id="panelTitle"></span><button class="ghost" id="panelClose" title="Close">×</button></div>
+    <div class="mbody" id="panelBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Undo</button><button class="ghost" id="toastX" title="Dismiss">×</button></div>
 <div class="modal" id="syncModal" hidden>
   <div class="mpanel">
     <div class="dock-head"><span>Sync across devices</span><button class="ghost" id="syncClose" title="Close">×</button></div>
@@ -485,10 +608,29 @@
   }
   let state = load();
   let week = THIS_WEEK;
+  const TRASH_DAYS = 30;
+  function normalize(st){
+    if (!Array.isArray(st.projects)) st.projects = [];
+    if (!Array.isArray(st.tasks)) st.tasks = [];
+    if (!Array.isArray(st.trash)) st.trash = [];
+    st.trash = st.trash.filter(x => Date.now() - (x.at || 0) < TRASH_DAYS * 864e5);
+    st.copyPrefs = Object.assign({ style: 'bullets', notes: true, progress: true, waiting: true, subtasks: true }, st.copyPrefs || {});
+    return st;
+  }
+  normalize(state);
+
+  // ---------- undo ----------
+  const undoStack = [];
+  let lastSnap = JSON.stringify(state);
+  let undoPaused = false;     // true while undoing or applying a change from another device
+  function updateUndoBtn(){ const b = document.getElementById('undoBtn'); if (b) b.disabled = !undoStack.length; }
 
   let onSaved = null;   // set by cloud sync
   function save(){
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    const snap = JSON.stringify(state);
+    if (!undoPaused && snap !== lastSnap){ undoStack.push(lastSnap); if (undoStack.length > 60) undoStack.shift(); }
+    lastSnap = snap; updateUndoBtn();
+    try { localStorage.setItem(KEY, snap); }
     catch(e){ memoryOnly = true; }
     document.getElementById('saveNote').textContent = memoryOnly
       ? 'Saving is unavailable in this view — use Export backup to keep your list.'
@@ -507,7 +649,8 @@
   const openSub = new Set(); // tasks whose "add subtask" box is open
   const flipped = new Set(); // projects currently showing their summary side
   const openNotes = new Set(); // long notes that are expanded
-  let noteEdit = null, waitEdit = null; // task whose note / waiting editor is open
+  let noteEdit = null, waitEdit = null, detailEdit = null; // task whose note / waiting / details editor is open
+  let dragTask = null; // task being dragged to another project
   function focusEditor(kind, tid){
     requestAnimationFrame(() => {
       const el = document.querySelector(kind === 'note' ? `.noteedit[data-tid="${tid}"] textarea` : `.waitedit[data-tid="${tid}"] .waiton`);
@@ -532,34 +675,39 @@
     if (t.wait.until) bits.push(`follow up ${shortDate(t.wait.until)}`);
     return bits.join(', ');
   }
-  const noteLines = t => t.note && t.note.trim() ? [`    Note: ${oneLine(t.note)}`] : [];
+  const noteLines = t => (state.copyPrefs.notes && t.note && t.note.trim()) ? [`    Note: ${oneLine(t.note)}`] : [];
   function summaryText(p, w){
+    const cp = state.copyPrefs;
+    const bullet = (i, sub) => sub ? (cp.style === 'plain' ? '    ' : '    - ') : (cp.style === 'numbered' ? `${i}. ` : cp.style === 'plain' ? '' : '- ');
+    const dueBit = t => (t.due && !isDoneIn(t, w)) ? ` (due ${shortDate(t.due)})` : '';
     const list = tasksFor(p.id, w).sort((a,b) => ((b.priority||0) - (a.priority||0)) || a.order - b.order);
     const done = list.filter(t => isDoneIn(t, w));
     const open = list.filter(t => !isDoneIn(t, w) && !isWaiting(t, w));
     const waiting = list.filter(t => isWaiting(t, w));
     const lines = [`${p.name} — Week of ${weekLabel(w)}`, ''];
     lines.push(`Completed (${done.length}):`);
-    if (!done.length) lines.push('- None this week');
-    done.forEach(t => {
-      lines.push(`- ${oneLine(t.text)}`);
-      (t.subtasks || []).filter(s => subDone(s, w)).forEach(s => lines.push(`    - ${oneLine(s.text)}`));
+    if (!done.length) lines.push(bullet(1) + 'None this week');
+    done.forEach((t, i) => {
+      lines.push(bullet(i + 1) + oneLine(t.text));
+      if (cp.subtasks) (t.subtasks || []).filter(s => subDone(s, w)).forEach(s => lines.push(bullet(0, true) + oneLine(s.text)));
       lines.push(...noteLines(t));
     });
-    lines.push('', `In progress (${open.length}):`);
-    if (!open.length) lines.push('- Nothing outstanding');
-    open.forEach(t => {
-      const subs = t.subtasks || [];
-      const sd = subs.filter(s => subDone(s, w));
-      const note = subs.length ? ` (${sd.length}/${subs.length} subtasks done)` : '';
-      lines.push(`- ${oneLine(t.text)}${note}`);
-      subs.filter(s => s.doneWeek === w).forEach(s => lines.push(`    - Done this week: ${oneLine(s.text)}`));
-      lines.push(...noteLines(t));
-    });
-    if (waiting.length){
+    if (cp.progress){
+      lines.push('', `In progress (${open.length}):`);
+      if (!open.length) lines.push(bullet(1) + 'Nothing outstanding');
+      open.forEach((t, i) => {
+        const subs = t.subtasks || [];
+        const sd = subs.filter(s => subDone(s, w));
+        const note = (cp.subtasks && subs.length) ? ` (${sd.length}/${subs.length} subtasks done)` : '';
+        lines.push(bullet(i + 1) + oneLine(t.text) + note + dueBit(t));
+        if (cp.subtasks) subs.filter(s => s.doneWeek === w).forEach(s => lines.push(bullet(0, true) + `Done this week: ${oneLine(s.text)}`));
+        lines.push(...noteLines(t));
+      });
+    }
+    if (cp.waiting && waiting.length){
       lines.push('', `Waiting on (${waiting.length}):`);
-      waiting.forEach(t => {
-        lines.push(`- ${oneLine(t.text)} — ${waitText(t)}`);
+      waiting.forEach((t, i) => {
+        lines.push(bullet(i + 1) + `${oneLine(t.text)} — ${waitText(t)}`);
         lines.push(...noteLines(t));
       });
     }
@@ -582,11 +730,172 @@
   let dragId = null;          // project being dragged
   function clearDrag(){
     dragId = null;
-    document.querySelectorAll('.dragging,.drop-before,.drop-after').forEach(el => el.classList.remove('dragging','drop-before','drop-after'));
+    document.querySelectorAll('.dragging,.drop-before,.drop-after,.task-drop').forEach(el => el.classList.remove('dragging','drop-before','drop-after','task-drop'));
   }
   function focusSub(tid){
     const el = document.querySelector(`.subadd[data-tid="${tid}"] input`);
     if (el) el.focus();
+  }
+  function addDays(k, n){ const d = parse(k); d.setDate(d.getDate() + n); return key(d); }
+  function addMonths(k, n){ const d = parse(k); const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, last)); return key(d); }
+  const REPEAT_LABEL = { weekly: 'weekly', biweekly: 'every 2 weeks', monthly: 'monthly' };
+  const projById = id => state.projects.find(p => p.id === id);
+
+  // ---------- toast with Undo ----------
+  let toastTimer = null;
+  function toast(msg){
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.hidden = false; clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 6000);
+  }
+  function undo(){
+    if (!undoStack.length) return;
+    const prev = undoStack.pop();
+    undoPaused = true;
+    state = normalize(JSON.parse(prev));
+    save();
+    undoPaused = false;
+    lastSnap = JSON.stringify(state); updateUndoBtn();
+    noteEdit = waitEdit = detailEdit = null;
+    render();
+    try { renderPlayer(); setPlaying(P.playing); } catch(_){}
+    document.getElementById('toast').hidden = true;
+    if (!document.getElementById('panelModal').hidden && panelRefresh) panelRefresh();
+  }
+
+  // ---------- trash ----------
+  function trashTask(t){
+    const p = projById(t.projectId);
+    state.tasks = state.tasks.filter(x => x.id !== t.id);
+    state.trash.unshift({ id: uid(), kind: 'task', at: Date.now(), task: t, projectName: p ? p.name : '' });
+    save(); render(); toast('Task moved to Trash');
+  }
+  function trashProject(p){
+    const tasks = state.tasks.filter(t => t.projectId === p.id);
+    state.projects = state.projects.filter(x => x.id !== p.id);
+    state.tasks = state.tasks.filter(t => t.projectId !== p.id);
+    state.trash.unshift({ id: uid(), kind: 'project', at: Date.now(), project: Object.assign({}, p, { archived: false }), tasks });
+    save(); render(); toast(`"${p.name}" moved to Trash`);
+  }
+  function restoreItem(item){
+    if (item.kind === 'task'){
+      let p = projById(item.task.projectId);
+      if (!p && item.projectName) p = state.projects.find(x => x.name === item.projectName);
+      if (!p){ p = { id: item.task.projectId || uid(), name: item.projectName || 'Restored', color: PALETTE[state.projects.length % PALETTE.length], archived: false }; state.projects.push(p); }
+      p.archived = false;
+      state.tasks.push(Object.assign({}, item.task, { projectId: p.id }));
+    } else {
+      const exists = projById(item.project.id);
+      const pid = exists ? uid() : item.project.id;
+      state.projects.push(Object.assign({}, item.project, { id: pid, archived: false }));
+      item.tasks.forEach(t => state.tasks.push(Object.assign({}, t, { projectId: pid })));
+    }
+    state.trash = state.trash.filter(x => x.id !== item.id);
+    save(); render();
+  }
+
+  // ---------- repeating tasks ----------
+  function spawnNext(t, doneWeek){
+    const r = t.repeat;
+    const nextWeek = r === 'monthly' ? key(mondayOf(parse(addMonths(doneWeek, 1)))) : addWeeks(doneWeek, r === 'biweekly' ? 2 : 1);
+    const n = {
+      id: uid(), projectId: t.projectId, text: t.text, priority: t.priority || 0, repeat: r,
+      createdWeek: nextWeek, doneWeek: null, order: Date.now(),
+      subtasks: (t.subtasks || []).map(s => ({ id: uid(), text: s.text, doneWeek: null }))
+    };
+    if (t.note) n.note = t.note;
+    if (t.due) n.due = r === 'monthly' ? addMonths(t.due, 1) : addDays(t.due, r === 'biweekly' ? 14 : 7);
+    state.tasks.push(n);
+    t.spawned = n.id;
+    return n;
+  }
+  function setDone(t, on){
+    if (on){
+      t.doneWeek = week;
+      if (t.repeat && !t.spawned){ const n = spawnNext(t, week); toast(`Done — next one added for the week of ${shortDate(n.createdWeek)}`); }
+    } else {
+      t.doneWeek = null;
+      if (t.spawned){ const n = state.tasks.find(x => x.id === t.spawned); if (n && !n.doneWeek) state.tasks = state.tasks.filter(x => x.id !== n.id); delete t.spawned; }
+    }
+    save(); render();
+  }
+  function moveTask(tid, pid){
+    const t = state.tasks.find(x => x.id === tid), p = projById(pid);
+    if (!t || !p || t.projectId === pid) return;
+    t.projectId = pid; save(); render(); toast(`Moved to ${p.name}`);
+  }
+
+  // ---------- search + filters ----------
+  let filterQ = '', filterF = 'all';
+  const filtering = () => !!filterQ || filterF !== 'all';
+  function matches(t){
+    if (filterQ){
+      const hay = [t.text, t.note || '', t.wait && t.wait.on || '', ...(t.subtasks || []).map(s => s.text)].join('\n').toLowerCase();
+      if (!filterQ.split(/\s+/).every(w => hay.includes(w))) return false;
+    }
+    switch (filterF){
+      case 'high': return (t.priority || 0) >= 4;
+      case 'waiting': return isWaiting(t, week);
+      case 'notes': return !!(t.note && t.note.trim());
+      case 'due': return !!t.due && !isDoneIn(t, week);
+      case 'repeat': return !!t.repeat;
+      default: return true;
+    }
+  }
+
+  // ---------- quick add ----------
+  const norm = x => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+  function findProject(tok){
+    const act = state.projects.filter(p => !p.archived), n = norm(tok);
+    return act.find(p => norm(p.name) === n) || act.find(p => norm(p.name).startsWith(n)) || act.find(p => norm(p.name).includes(n)) || null;
+  }
+  const DOW = ['sun','mon','tue','wed','thu','fri','sat'];
+  function parseDue(v){
+    v = v.toLowerCase();
+    if (v === 'today') return TODAY;
+    if (v === 'tomorrow' || v === 'tmr' || v === 'tom') return addDays(TODAY, 1);
+    if (v === 'nextweek') return addWeeks(THIS_WEEK, 1);
+    let m;
+    if ((m = v.match(/^\+?(\d+)d$/))) return addDays(TODAY, +m[1]);
+    if ((m = v.match(/^\+?(\d+)w$/))) return addDays(TODAY, 7 * +m[1]);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    if ((m = v.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/))){
+      const now = parse(TODAY); let y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : now.getFullYear();
+      let d = new Date(y, +m[1] - 1, +m[2]);
+      if (!m[3] && key(d) < TODAY) d = new Date(y + 1, +m[1] - 1, +m[2]);
+      return key(d);
+    }
+    const i = DOW.findIndex(d => v.startsWith(d));
+    if (i >= 0){ const now = parse(TODAY); let diff = (i - now.getDay() + 7) % 7; return addDays(TODAY, diff); }
+    return null;
+  }
+  function parseRepeat(v){
+    v = v.toLowerCase();
+    if (/^(weekly|week|w|1w)$/.test(v)) return 'weekly';
+    if (/^(biweekly|2w|fortnightly|every2weeks)$/.test(v)) return 'biweekly';
+    if (/^(monthly|month|m|1m)$/.test(v)) return 'monthly';
+    return null;
+  }
+  function parseQuick(str){
+    let text = ' ' + str + ' ', out = { pr: 0, proj: null, projTok: null, wait: null, due: null, dueTok: null, rep: null, repTok: null, note: null };
+    const nm = text.match(/\snote:([\s\S]*)$/i); if (nm){ out.note = nm[1].trim(); text = text.slice(0, nm.index) + ' '; }
+    const wm = text.match(/\swait:(.*?)(?=\s(?:![1-5]|#\S|due:|repeat:)|\s*$)/i); if (wm){ out.wait = wm[1].trim(); text = text.replace(wm[0], ' '); }
+    text = text.replace(/\s!([1-5])(?=\s)/, (m, a) => { out.pr = +a; return ' '; });
+    text = text.replace(/\s#(\S+)/, (m, a) => { out.projTok = a; out.proj = findProject(a); return ' '; });
+    text = text.replace(/\sdue:(\S+)/i, (m, a) => { out.dueTok = a; out.due = parseDue(a); return ' '; });
+    text = text.replace(/\srepeat:(\S+)/i, (m, a) => { out.repTok = a; out.rep = parseRepeat(a); return ' '; });
+    out.text = text.replace(/\s+/g, ' ').trim();
+    return out;
+  }
+
+  // ---------- panels (Trash, History) ----------
+  let panelRefresh = null;
+  function openPanel(title, build){
+    document.getElementById('panelTitle').textContent = title;
+    panelRefresh = () => { const body = document.getElementById('panelBody'); body.innerHTML = ''; build(body); };
+    panelRefresh();
+    document.getElementById('panelModal').hidden = false;
   }
 
   // ---------- render ----------
@@ -597,7 +906,7 @@
     const rel = week === THIS_WEEK ? 'This week' : (week < THIS_WEEK ? 'Past week' : 'Upcoming week');
     document.getElementById('weekLabel').innerHTML = `Week of ${fmt(mon)} – ${fmt(sun)}<span class="sub">${rel}</span>`;
 
-    let done = 0, open = 0, roll = 0, waitN = 0;
+    let done = 0, open = 0, roll = 0, waitN = 0, matchCount = 0;
     grid.innerHTML = '';
     const active = state.projects.filter(p => !p.archived);
 
@@ -617,7 +926,7 @@
           <label class="swatch" title="Change project color"><input type="color" aria-label="Project color"></label>
           <span class="grip" aria-hidden="true">⠿</span>
           <h2 title="Double-click to rename"></h2>
-          <span class="count">${pd}/${list.length}</span>
+          ${p.note && p.note.trim() ? '<span class="pnote-mark" title="This project has notes — FLIP to see them">✎</span>' : ''}<span class="count">${pd}/${list.length}</span>
           <button class="ghost mv" data-act="up" title="Move project earlier">↑</button><button class="ghost mv" data-act="down" title="Move project later">↓</button>
           <button class="ghost" data-act="flip" title="Flip card: weekly summary">${flipped.has(p.id) ? "TASKS" : "FLIP"}</button>
           <button class="ghost" data-act="rename" title="Rename project">EDIT</button>
@@ -661,8 +970,23 @@
         card.classList.add('flipped');
         const back = document.createElement('div');
         back.className = 'back';
-        back.innerHTML = '<div class="back-label">Weekly summary · edit freely before copying</div><textarea class="sumtext" spellcheck="true"></textarea><div class="back-actions"><button class="primary" data-act="copy">Copy</button><button data-act="unflip">Back to tasks</button></div>';
-        const ta = back.querySelector('textarea');
+        const cp = state.copyPrefs;
+        back.innerHTML = '<div class="back-label">Project notes · saved and synced</div><textarea class="pnotes" spellcheck="true" placeholder="Contacts, document numbers, decisions, anything about this project…"></textarea>'
+          + '<div class="back-label" style="margin-top:6px">Weekly summary · edit freely before copying</div>'
+          + '<div class="copyprefs"><label>Format <select data-cp="style"><option value="bullets">- Bullets</option><option value="numbered">1. Numbered</option><option value="plain">Plain lines</option></select></label>'
+          + '<label><input type="checkbox" data-cp="progress"> In progress</label><label><input type="checkbox" data-cp="waiting"> Waiting</label><label><input type="checkbox" data-cp="notes"> Notes</label><label><input type="checkbox" data-cp="subtasks"> Subtasks</label></div>'
+          + '<textarea class="sumtext" spellcheck="true"></textarea><div class="back-actions"><button class="primary" data-act="copy">Copy</button><button data-act="unflip">Back to tasks</button></div>';
+        const pn = back.querySelector('.pnotes');
+        pn.value = p.note || '';
+        const growPn = () => { pn.style.height = 'auto'; pn.style.height = Math.max(54, pn.scrollHeight) + 'px'; };
+        pn.addEventListener('input', growPn); requestAnimationFrame(growPn);
+        pn.addEventListener('change', () => { const v = pn.value.replace(/\s+$/, ''); if ((p.note || '') !== v){ if (v) p.note = v; else delete p.note; save(); render(); } });
+        back.querySelector('[data-cp="style"]').value = cp.style;
+        back.querySelectorAll('input[data-cp]').forEach(cb => { cb.checked = !!cp[cb.dataset.cp]; });
+        back.querySelectorAll('[data-cp]').forEach(el => el.addEventListener('change', () => {
+          cp[el.dataset.cp] = el.type === 'checkbox' ? el.checked : el.value; save(); render();
+        }));
+        const ta = back.querySelector('.sumtext');
         ta.value = summaryText(p, week);
         const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
         ta.addEventListener('input', grow);
@@ -673,19 +997,25 @@
       }
 
       const ul = card.querySelector('ul');
+      const shown = filtering() ? list.filter(matches) : list;
+      matchCount += shown.length;
       if (!list.length){
         ul.innerHTML = '<div class="empty">No tasks yet for this week.</div>';
+      } else if (!shown.length){
+        ul.innerHTML = '<div class="empty">No matching tasks.</div>';
+        card.classList.add('nomatch');
       }
-      list.forEach(t => {
+      shown.forEach(t => {
         if (!Array.isArray(t.subtasks)) t.subtasks = [];
         const li = document.createElement('li');
+        li.dataset.tid = t.id;
         const row = document.createElement('div');
         row.className = 'row';
         const isDone = isDoneIn(t, week);
         if (isDone) row.classList.add('done');
         const pr = t.priority || 0;
         row.dataset.p = pr;
-        row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><button class="pri" data-p="${pr}" title="Priority ${pr || 'not set'} — click to raise, right-click to lower">${pr ? 'P' + pr : 'P–'}</button><span class="txt"></span><span class="acts"><button class="ghost act sub" title="Add subtask">+SUB</button><button class="ghost act nte" title="Add or edit a note">NOTE</button><button class="ghost act wai" title="Mark as waiting">${t.wait && !isDone ? 'UNWAIT' : 'WAIT'}</button><button class="ghost act edt" title="Edit task">EDIT</button><button class="ghost act del" title="Delete task">DEL</button></span>`;
+        row.innerHTML = `<span class="tgrip" draggable="true" title="Drag to another project">⠿</span><input type="checkbox" ${isDone ? 'checked' : ''}><button class="pri" data-p="${pr}" title="Priority ${pr || 'not set'} — click to raise, right-click to lower">${pr ? 'P' + pr : 'P–'}</button><span class="txt"></span><span class="acts"><button class="ghost act sub" title="Add subtask">+SUB</button><button class="ghost act nte" title="Add or edit a note">NOTE</button><button class="ghost act wai" title="Mark as waiting">${t.wait && !isDone ? 'UNWAIT' : 'WAIT'}</button><button class="ghost act more" title="Due date, repeat, move to another project">⋯</button><button class="ghost act edt" title="Edit task">EDIT</button><button class="ghost act del" title="Delete task (goes to Trash)">DEL</button></span>`;
         const waiting = isWaiting(t, week);
         if (waiting) row.classList.add('waiting');
         const txt = row.querySelector('.txt');
@@ -707,6 +1037,21 @@
           wt.onclick = e => { e.stopPropagation(); waitEdit = t.id; noteEdit = null; render(); focusEditor('wait', t.id); };
           txt.appendChild(wt);
         }
+        if (t.due && !isDone){
+          const dt = document.createElement('span');
+          const over = t.due < TODAY, today = t.due === TODAY;
+          dt.className = 'dtag' + (over ? ' over' : today ? ' today' : '');
+          dt.textContent = over ? `OVERDUE · ${shortDate(t.due)}` : today ? 'DUE TODAY' : `DUE ${shortDate(t.due)}`;
+          dt.title = 'Click to change the due date';
+          dt.onclick = e => { e.stopPropagation(); detailEdit = t.id; noteEdit = waitEdit = null; render(); };
+          txt.appendChild(dt);
+        }
+        if (t.repeat){
+          const rt = document.createElement('span');
+          rt.className = 'rtag'; rt.textContent = '↻ ' + REPEAT_LABEL[t.repeat];
+          rt.title = 'Repeats ' + REPEAT_LABEL[t.repeat] + ' — ticking it off adds the next one';
+          txt.appendChild(rt);
+        }
         if (t.createdWeek < week && !isDone){
           const tag = document.createElement('span');
           tag.className = 'tag';
@@ -714,10 +1059,7 @@
           tag.textContent = weeks === 1 ? 'rolled over' : `rolled over ×${weeks}`;
           txt.appendChild(tag);
         }
-        row.querySelector('input').onchange = e => {
-          t.doneWeek = e.target.checked ? week : null;
-          save(); render();
-        };
+        row.querySelector('input[type=checkbox]').onchange = e => setDone(t, e.target.checked);
         const priBtn = row.querySelector('.pri');
         priBtn.onclick = () => { if (priBtn._lp) { priBtn._lp = false; return; } t.priority = ((t.priority || 0) + 1) % 6; save(); render(); };
         priBtn.oncontextmenu = e => { e.preventDefault(); if (priBtn._lp) return; t.priority = ((t.priority || 0) + 5) % 6; save(); render(); };
@@ -730,11 +1072,16 @@
         const editTask = () => inlineEdit(txt, t.text, v => { t.text = v; });
         txt.ondblclick = editTask;
         row.querySelector('.edt').onclick = editTask;
-        row.querySelector('.del').onclick = () => {
-          if (confirm('Delete this task and its subtasks everywhere (including past weeks)?')){
-            state.tasks = state.tasks.filter(x => x.id !== t.id); save(); render();
-          }
-        };
+        row.querySelector('.del').onclick = () => trashTask(t);
+        row.querySelector('.more').onclick = () => { detailEdit = detailEdit === t.id ? null : t.id; noteEdit = waitEdit = null; render(); };
+        const grip = row.querySelector('.tgrip');
+        grip.addEventListener('dragstart', e => {
+          dragTask = t.id; e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', t.id); } catch(_){}
+          try { e.dataTransfer.setDragImage(row, 10, 10); } catch(_){}
+          requestAnimationFrame(() => li.classList.add('dragging'));
+        });
+        grip.addEventListener('dragend', () => { dragTask = null; clearDrag(); });
         row.querySelector('.sub').onclick = () => {
           if (openSub.has(t.id)) openSub.delete(t.id); else openSub.add(t.id);
           render(); focusSub(t.id);
@@ -780,12 +1127,37 @@
           wd.innerHTML = '<div class="waitrow"><input type="text" class="waiton" placeholder="Waiting on… (e.g. QE review)"><label class="waitdate">Follow up <input type="date" class="waituntil"></label></div><div class="editbar"><button class="primary" data-a="set">' + (t.wait ? 'Update' : 'Mark waiting') + '</button><button data-a="cancel">Cancel</button>' + (t.wait ? '<button class="ghost" data-a="stop">Stop waiting</button>' : '') + '</div>';
           const on = wd.querySelector('.waiton'), until = wd.querySelector('.waituntil');
           on.value = (t.wait && t.wait.on) || ''; until.value = (t.wait && t.wait.until) || '';
-          const set = () => { t.wait = { on: on.value.trim(), until: until.value || '' }; waitEdit = null; save(); render(); };
+          const set = () => { t.wait = { on: on.value.trim(), until: until.value || '', since: (t.wait && t.wait.since) || TODAY }; waitEdit = null; save(); render(); };
           on.onkeydown = e => { if (e.key === 'Enter') set(); if (e.key === 'Escape'){ waitEdit = null; render(); } };
           wd.querySelector('[data-a="set"]').onclick = set;
           wd.querySelector('[data-a="cancel"]').onclick = () => { waitEdit = null; render(); };
           const stop = wd.querySelector('[data-a="stop"]'); if (stop) stop.onclick = () => { t.wait = null; waitEdit = null; save(); render(); };
           li.appendChild(wd);
+        }
+
+        // ----- details editor: due date, repeat, move -----
+        if (detailEdit === t.id){
+          const de = document.createElement('div');
+          de.className = 'waitedit detailedit'; de.dataset.tid = t.id;
+          const opts = state.projects.filter(x => !x.archived).map(x => `<option value="${x.id}">${x.name.replace(/[<&"]/g, c => ({'<':'&lt;','&':'&amp;','"':'&quot;'}[c]))}</option>`).join('');
+          de.innerHTML = '<div class="waitrow"><label class="waitdate">Due <input type="date" class="d-due"></label>'
+            + '<label class="waitdate">Repeat <select class="d-rep"><option value="">No</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option></select></label>'
+            + '<label class="waitdate">Project <select class="d-proj">' + opts + '</select></label></div>'
+            + '<div class="editbar"><button class="primary" data-a="save">Save</button><button data-a="cancel">Cancel</button>' + (t.due ? '<button class="ghost" data-a="nodue">Clear due date</button>' : '') + '</div>';
+          de.querySelector('.d-due').value = t.due || '';
+          de.querySelector('.d-rep').value = t.repeat || '';
+          de.querySelector('.d-proj').value = t.projectId;
+          de.querySelector('[data-a="save"]').onclick = () => {
+            const d = de.querySelector('.d-due').value, r = de.querySelector('.d-rep').value, pid = de.querySelector('.d-proj').value;
+            if (d) t.due = d; else delete t.due;
+            if (r) t.repeat = r; else delete t.repeat;
+            const moved = pid !== t.projectId; if (moved) t.projectId = pid;
+            detailEdit = null; save(); render();
+            if (moved) toast(`Moved to ${projById(pid).name}`);
+          };
+          de.querySelector('[data-a="cancel"]').onclick = () => { detailEdit = null; render(); };
+          const nd = de.querySelector('[data-a="nodue"]'); if (nd) nd.onclick = () => { delete t.due; detailEdit = null; save(); render(); };
+          li.appendChild(de);
         }
 
         // ----- subtasks -----
@@ -849,9 +1221,7 @@
       inp.onkeydown = e => { if (e.key === 'Enter') addTask(); };
       card.querySelector('.add button').onclick = addTask;
       card.querySelector('[data-act="archive"]').onclick = () => {
-        if (confirm(`Remove "${p.name}" from your list? You can bring it back from Removed projects below.`)){
-          p.archived = true; save(); render();
-        }
+        p.archived = true; save(); render(); toast(`"${p.name}" removed — restore it below, or Undo`);
       };
       // ----- drag to reorder -----
       const head = card.querySelector('.proj-head');
@@ -865,6 +1235,11 @@
       });
       head.addEventListener('dragend', clearDrag);
       card.addEventListener('dragover', e => {
+        if (dragTask){
+          const t = state.tasks.find(x => x.id === dragTask);
+          if (t && t.projectId !== p.id){ e.preventDefault(); e.dataTransfer.dropEffect = 'move'; grid.querySelectorAll('.task-drop').forEach(el => { if (el !== card) el.classList.remove('task-drop'); }); card.classList.add('task-drop'); }
+          return;
+        }
         if (!dragId || dragId === p.id) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
@@ -875,10 +1250,11 @@
         card.classList.toggle('drop-before', !after);
       });
       card.addEventListener('dragleave', e => {
-        if (!card.contains(e.relatedTarget)) card.classList.remove('drop-before','drop-after');
+        if (!card.contains(e.relatedTarget)) card.classList.remove('drop-before','drop-after','task-drop');
       });
       card.addEventListener('drop', e => {
         e.preventDefault();
+        if (dragTask){ const tid = dragTask; dragTask = null; clearDrag(); moveTask(tid, p.id); return; }
         if (!dragId || dragId === p.id) return clearDrag();
         const after = card.classList.contains('drop-after');
         const from = state.projects.findIndex(x => x.id === dragId);
@@ -906,6 +1282,9 @@
     // 0% = red (hue 0) → 100% = green (hue 120); used by the Color theme
     document.querySelector('.summary').style.setProperty('--h', Math.round(pct * 1.2));
 
+    document.getElementById('fcount').textContent = filtering() ? `${matchCount} matching` : '';
+    renderToday();
+
     // archived projects
     const arch = state.projects.filter(p => p.archived);
     const box = document.getElementById('archived');
@@ -916,19 +1295,129 @@
         const chip = document.createElement('span');
         chip.className = 'chip';
         chip.style.setProperty('--c', p.color);
-        chip.innerHTML = '<span class="dot"></span><span></span><button>Restore</button><button title="Delete project and its tasks permanently">Delete</button>';
+        chip.innerHTML = '<span class="dot"></span><span></span><button>Restore</button><button title="Move this project and its tasks to Trash">Delete</button>';
         chip.children[1].textContent = p.name;
         chip.children[2].onclick = () => { p.archived = false; save(); render(); };
         chip.children[3].onclick = () => {
-          if (confirm(`Permanently delete "${p.name}" and all of its tasks?`)){
-            state.projects = state.projects.filter(x => x.id !== p.id);
-            state.tasks = state.tasks.filter(t => t.projectId !== p.id);
-            save(); render();
-          }
+          trashProject(p);
         };
         box.appendChild(chip);
       });
     }
+  }
+
+  // ---------- Today strip: due today, overdue, and follow-ups due, across all projects ----------
+  function renderToday(){
+    const box = document.getElementById('todayStrip');
+    const items = [];
+    state.projects.filter(p => !p.archived).forEach(p => {
+      tasksFor(p.id, THIS_WEEK).forEach(t => {
+        if (isDoneIn(t, THIS_WEEK)) return;
+        let why = null, cls = '';
+        if (t.due && t.due < TODAY){ why = `OVERDUE · ${shortDate(t.due)}`; cls = 'over'; }
+        else if (t.due === TODAY){ why = 'DUE TODAY'; cls = 'today'; }
+        else if (isWaiting(t, THIS_WEEK) && followUpDue(t)){ why = 'FOLLOW UP' + (t.wait.on ? ' · ' + t.wait.on : ''); cls = 'follow'; }
+        if (why) items.push({ p, t, why, cls, sort: cls === 'over' ? 0 : cls === 'today' ? 1 : 2 });
+      });
+    });
+    if (!items.length){ box.hidden = true; box.innerHTML = ''; return; }
+    items.sort((a, b) => a.sort - b.sort || (b.t.priority || 0) - (a.t.priority || 0));
+    const d = parse(TODAY);
+    box.hidden = false;
+    box.innerHTML = `<div class="ts-head">Today · ${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} <span>${items.length} to look at</span></div><div class="ts-items"></div>`;
+    const wrap = box.querySelector('.ts-items');
+    items.forEach(it => {
+      const b = document.createElement('button');
+      b.className = 'ts-item ' + it.cls;
+      b.style.setProperty('--c', it.p.color);
+      b.innerHTML = '<span class="ts-dot"></span><span class="ts-proj"></span><span class="ts-text"></span><span class="ts-why"></span>';
+      b.querySelector('.ts-proj').textContent = it.p.name;
+      b.querySelector('.ts-text').textContent = oneLine(it.t.text);
+      b.querySelector('.ts-why').textContent = it.why;
+      b.title = 'Show this task';
+      b.onclick = () => {
+        week = THIS_WEEK; filterQ = ''; filterF = 'all'; document.getElementById('search').value = '';
+        document.querySelectorAll('#chips button').forEach(c => c.classList.toggle('on', c.dataset.f === 'all'));
+        flipped.delete(it.p.id); render();
+        const li = document.querySelector(`li[data-tid="${it.t.id}"]`);
+        if (li){ li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 1600); }
+      };
+      wrap.appendChild(b);
+    });
+  }
+
+  // ---------- Trash panel ----------
+  function showTrash(){
+    openPanel('Trash · kept for 30 days', body => {
+      if (!state.trash.length){ body.innerHTML = '<p class="mtext">Trash is empty. Deleted tasks and projects show up here for 30 days.</p>'; return; }
+      const list = document.createElement('div'); list.className = 'plist';
+      state.trash.forEach(item => {
+        const row = document.createElement('div'); row.className = 'prow';
+        const daysLeft = Math.max(0, TRASH_DAYS - Math.floor((Date.now() - item.at) / 864e5));
+        const what = item.kind === 'task' ? item.task.text : `Project: ${item.project.name} (${item.tasks.length} task${item.tasks.length === 1 ? '' : 's'})`;
+        const from = item.kind === 'task' && item.projectName ? ` · from ${item.projectName}` : '';
+        row.innerHTML = '<div class="pmain"><div class="ptext"></div><div class="psub"></div></div><button data-a="restore">Restore</button><button class="ghost" data-a="del" title="Delete forever">Delete</button>';
+        row.querySelector('.ptext').textContent = oneLine(what);
+        row.querySelector('.psub').textContent = `Deleted ${new Date(item.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}${from} · ${daysLeft} day${daysLeft === 1 ? '' : 's'} left`;
+        row.querySelector('[data-a="restore"]').onclick = () => { restoreItem(item); panelRefresh(); toast('Restored'); };
+        row.querySelector('[data-a="del"]').onclick = () => { state.trash = state.trash.filter(x => x.id !== item.id); save(); panelRefresh(); };
+        list.appendChild(row);
+      });
+      body.appendChild(list);
+      const empty = document.createElement('button'); empty.textContent = 'Empty trash';
+      empty.onclick = () => { if (confirm('Delete everything in Trash forever?')){ state.trash = []; save(); panelRefresh(); } };
+      body.appendChild(empty);
+    });
+  }
+
+  // ---------- History panel ----------
+  function weekStats(w){
+    const vis = state.tasks.filter(t => t.createdWeek <= w && (!t.doneWeek || t.doneWeek >= w) && projById(t.projectId));
+    const done = vis.filter(t => t.doneWeek === w).length;
+    const rolled = vis.filter(t => t.createdWeek < w && t.doneWeek !== w).length;
+    return { w, total: vis.length, done, rolled, pct: vis.length ? Math.round(done / vis.length * 100) : 0 };
+  }
+  function showHistory(){
+    openPanel('History', body => {
+      const firstWeek = state.tasks.reduce((m, t) => t.createdWeek < m ? t.createdWeek : m, THIS_WEEK);
+      const weeks = [];
+      for (let i = 11; i >= 0; i--){ const w = addWeeks(THIS_WEEK, -i); if (w >= firstWeek) weeks.push(weekStats(w)); }
+      if (!weeks.length || !state.tasks.length){ body.innerHTML = '<p class="mtext">No history yet — it builds up as you use the list week to week.</p>'; return; }
+      const W = 520, H = 170, pad = 26, bw = Math.min(56, (W - pad * 2) / Math.max(weeks.length, 1));
+      const x0 = (W - bw * weeks.length) / 2;
+      const bars = weeks.map((s, i) => {
+        const h = Math.max(2, (H - 50) * s.pct / 100), x = x0 + i * bw + bw * 0.18, y = H - 26 - h;
+        const hue = Math.round(s.pct * 1.2);
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.64).toFixed(1)}" height="${h.toFixed(1)}" class="hbar" style="--hh:${hue}"><title>${shortDate(s.w)}: ${s.done}/${s.total} done (${s.pct}%), ${s.rolled} rolled over</title></rect>`
+          + `<text x="${(x + bw * 0.32).toFixed(1)}" y="${(y - 5).toFixed(1)}" class="hlabel">${s.pct}%</text>`
+          + `<text x="${(x + bw * 0.32).toFixed(1)}" y="${H - 10}" class="haxis">${shortDate(s.w).replace(' ', '\u00a0')}</text>`;
+      }).join('');
+      const avg = Math.round(weeks.reduce((a, s) => a + s.pct, 0) / weeks.length);
+      body.innerHTML = `<p class="mtext">Share of each week's tasks that were done that week (last ${weeks.length} week${weeks.length === 1 ? '' : 's'}; average ${avg}%).</p>`
+        + `<svg class="hchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly completion chart">${bars}<line x1="${pad}" x2="${W - pad}" y1="${H - 26}" y2="${H - 26}" class="hbase"/></svg>`;
+      const tbl = document.createElement('table'); tbl.className = 'htable';
+      tbl.innerHTML = '<tr><th>Week of</th><th>Done</th><th>Total</th><th>Rolled over</th><th>%</th></tr>' + weeks.slice().reverse().map(s => `<tr><td>${shortDate(s.w)}</td><td>${s.done}</td><td>${s.total}</td><td>${s.rolled}</td><td>${s.pct}%</td></tr>`).join('');
+      body.appendChild(tbl);
+      const waiting = state.tasks.filter(t => isWaiting(t, THIS_WEEK) && projById(t.projectId) && t.createdWeek <= THIS_WEEK && (!t.doneWeek || t.doneWeek >= THIS_WEEK));
+      const h = document.createElement('div'); h.className = 'back-label'; h.style.marginTop = '10px'; h.textContent = `Waiting now (${waiting.length})`;
+      body.appendChild(h);
+      if (!waiting.length){ const p = document.createElement('p'); p.className = 'mtext'; p.textContent = 'Nothing is waiting right now.'; body.appendChild(p); }
+      else {
+        const days = t => t.wait.since ? Math.max(0, Math.round((parse(TODAY) - parse(t.wait.since)) / 864e5)) : null;
+        const known = waiting.map(days).filter(d => d !== null);
+        if (known.length){ const p = document.createElement('p'); p.className = 'mtext'; p.textContent = `Average wait so far: ${Math.round(known.reduce((a, b) => a + b, 0) / known.length)} days.`; body.appendChild(p); }
+        const list = document.createElement('div'); list.className = 'plist';
+        waiting.sort((a, b) => (days(b) || 0) - (days(a) || 0)).forEach(t => {
+          const row = document.createElement('div'); row.className = 'prow';
+          row.innerHTML = '<div class="pmain"><div class="ptext"></div><div class="psub"></div></div><b class="pdays"></b>';
+          row.querySelector('.ptext').textContent = oneLine(t.text);
+          row.querySelector('.psub').textContent = `${projById(t.projectId).name} · ${waitText(t)}`;
+          const d = days(t); row.querySelector('.pdays').textContent = d === null ? '—' : `${d} day${d === 1 ? '' : 's'}`;
+          list.appendChild(row);
+        });
+        body.appendChild(list);
+      }
+    });
   }
 
   function inlineEdit(el, value, commit){
@@ -968,6 +1457,64 @@
   document.getElementById('addProj').onclick = addProject;
   newProj.onkeydown = e => { if (e.key === 'Enter') addProject(); };
 
+  // undo, trash, history, toast, panel
+  document.getElementById('undoBtn').onclick = undo;
+  document.getElementById('toastUndo').onclick = undo;
+  document.getElementById('toastX').onclick = () => { document.getElementById('toast').hidden = true; };
+  document.getElementById('trashBtn').onclick = showTrash;
+  document.getElementById('historyBtn').onclick = showHistory;
+  const panelModal = document.getElementById('panelModal');
+  document.getElementById('panelClose').onclick = () => { panelModal.hidden = true; };
+  panelModal.addEventListener('click', e => { if (e.target === panelModal) panelModal.hidden = true; });
+  document.addEventListener('keydown', e => {
+    const a = document.activeElement, typing = a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /^(text|password|date|email)$/.test(a.type)));
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !typing){ e.preventDefault(); undo(); }
+    if (e.key === 'Escape' && !panelModal.hidden) panelModal.hidden = true;
+  });
+
+  // quick add
+  const qa = document.getElementById('quickAdd'), qaMsg = document.getElementById('qaMsg');
+  function quickAdd(){
+    const raw = qa.value.trim(); if (!raw) return;
+    const q = parseQuick(raw);
+    if (!q.text){ qaMsg.textContent = 'Type the task text too.'; return; }
+    let p = q.proj, notes = [];
+    if (!p){
+      p = state.projects.find(x => !x.archived);
+      if (!p){ p = { id: uid(), name: 'Inbox', color: PALETTE[state.projects.length % PALETTE.length], archived: false }; state.projects.push(p); }
+      if (q.projTok) notes.push(`no project matches #${q.projTok}`);
+    }
+    const t = { id: uid(), projectId: p.id, text: q.text, createdWeek: week, doneWeek: null, order: Date.now(), subtasks: [] };
+    if (q.pr) t.priority = q.pr;
+    if (q.due) t.due = q.due; else if (q.dueTok) notes.push(`didn't understand due:${q.dueTok}`);
+    if (q.rep) t.repeat = q.rep; else if (q.repTok) notes.push(`didn't understand repeat:${q.repTok}`);
+    if (q.wait !== null) t.wait = { on: q.wait, until: '', since: TODAY };
+    if (q.note) t.note = q.note;
+    state.tasks.push(t); flipped.delete(p.id);
+    save(); render();
+    const bits = [`Added to ${p.name}`];
+    if (t.priority) bits.push('P' + t.priority);
+    if (t.due) bits.push('due ' + shortDate(t.due));
+    if (t.repeat) bits.push('repeats ' + REPEAT_LABEL[t.repeat]);
+    if (t.wait) bits.push(t.wait.on ? 'waiting on ' + t.wait.on : 'waiting');
+    if (t.note) bits.push('with a note');
+    qaMsg.textContent = bits.join(' · ') + (notes.length ? ' — ' + notes.join('; ') : '');
+    qa.value = '';
+  }
+  document.getElementById('quickAddBtn').onclick = quickAdd;
+  qa.onkeydown = e => { if (e.key === 'Enter') quickAdd(); if (e.key === 'Escape'){ qa.value = ''; qaMsg.textContent = ''; } };
+  document.getElementById('qaHelpBtn').onclick = () => { const h = document.getElementById('qaHelp'); h.hidden = !h.hidden; };
+
+  // search + filter chips
+  const search = document.getElementById('search');
+  search.addEventListener('input', () => { filterQ = search.value.trim().toLowerCase(); render(); });
+  search.onkeydown = e => { if (e.key === 'Escape'){ search.value = ''; filterQ = ''; render(); } };
+  document.querySelectorAll('#chips button').forEach(b => b.onclick = () => {
+    filterF = b.dataset.f;
+    document.querySelectorAll('#chips button').forEach(c => c.classList.toggle('on', c === b));
+    render();
+  });
+
   document.getElementById('copyAllBtn').onclick = e => {
     const text = state.projects.filter(p => !p.archived).map(p => summaryText(p, week)).join('\n\n----------------------------------------\n\n');
     copyText(text, e.currentTarget);
@@ -987,6 +1534,7 @@
       try {
         const data = JSON.parse(txt);
         if (!Array.isArray(data.projects) || !Array.isArray(data.tasks)) throw 0;
+        normalize(data);
         if (confirm('Replace your current list with this backup?')){ state = data; save(); render(); }
       } catch(e){ alert('That file is not a valid backup.'); }
       fileIn.value = '';
@@ -1344,10 +1892,12 @@
     if (busy()){ S.pending = data; return; }   // don't wipe out what's being typed; apply when they're done
     S.pending = null;
     S.applying = true;
-    state = withLocalFiles(data);
+    undoPaused = true;
+    state = normalize(withLocalFiles(data));
     if (!Array.isArray(state.tracks)) state.tracks = [];
     save(); render(); renderPlayer(); setPlaying(P.playing);
     S.applying = false;
+    undoPaused = false; undoStack.length = 0; lastSnap = JSON.stringify(state); updateUndoBtn();
     setSyncStatus(`Synced ✓ ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`, 'ok');
   }
   document.addEventListener('focusout', () => setTimeout(() => { if (S.pending && !busy()) applyRemote(S.pending); }, 50));
