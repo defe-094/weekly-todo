@@ -405,7 +405,7 @@
   // ---------- state ----------
   const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
   function defaultState(){
-    const names = ['SABF-10','2mL TF','Exact Sciences','MasterControl'];
+    const names = []; // new visitors start empty; your own projects come from your device or your synced account
     return {
       projects: names.map((n,i) => ({id: uid(), name: n, color: PALETTE[i], archived: false})),
       tasks: []
@@ -736,7 +736,7 @@
       grid.appendChild(card);
     });
 
-    if (!active.length) grid.innerHTML = '<div class="empty">No projects yet — add one above.</div>';
+    if (!active.length) grid.innerHTML = '<div class="empty">No projects yet. Type a project name in the box above and click ADD PROJECT to get started — or sign in to sync (bottom of the page) to load your saved list.</div>';
 
     const total = done + open;
     document.getElementById('sDone').textContent = done;
