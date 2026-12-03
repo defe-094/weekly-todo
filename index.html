@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Weekly To-Do</title>
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Weekly To-Do">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --mono:"Berkeley Mono","BerkeleyMono","TX-02","JetBrains Mono","IBM Plex Mono","SF Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+    --bg:#efeee9; --card:#f8f7f3; --ink:#111111; --muted:#6d6b66; --line:#111111; --soft:#d6d4cd;
+    --accent:#111111; --accent-soft:#e2e0d9; --done:#8f8c86; --roll:#111111; --roll-soft:#ffd84d; --dot:#111111; --dot-op:.55;
+  }
+  :root[data-theme="dark"]{ --bg:#0f0f0e; --card:#171716; --ink:#e9e7e1; --muted:#8f8c86; --line:#e9e7e1; --soft:#33322f;
+      --accent:#e9e7e1; --accent-soft:#262523; --done:#6d6b66; --roll:#111111; --roll-soft:#e6c23a; --dot:#e9e7e1; --dot-op:.38; }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){ --bg:#0f0f0e; --card:#171716; --ink:#e9e7e1; --muted:#8f8c86; --line:#e9e7e1; --soft:#33322f;
+      --accent:#e9e7e1; --accent-soft:#262523; --done:#6d6b66; --roll:#111111; --roll-soft:#e6c23a; --dot:#e9e7e1; --dot-op:.38; }
+  }
+  .themes{display:flex;border-left:1px solid var(--line)}
+  .themes button{border:0;padding:0 11px;font-size:11px}
+  .themes button + button{border-left:1px solid var(--line)}
+  .themes button.on{background:var(--ink);color:var(--bg)}
+  /* ---- terminal theme ---- */
+  :root[data-theme="terminal"]{ --bg:#030603; --card:#060c07; --ink:#39ff6a; --muted:#1fa548; --line:#2bd957; --soft:#123a1d;
+    --accent-soft:#0c2412; --done:#187a35; --roll:#030603; --roll-soft:#ffb000; --dot:#39ff6a; --dot-op:.5; }
+  :root[data-theme="terminal"] body{text-shadow:0 0 4px rgba(57,255,106,.45)}
+  :root[data-theme="terminal"] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.22) 2px 3px)}
+  :root[data-theme="terminal"] h1::before{content:"$";width:auto;height:auto;background:none}
+  :root[data-theme="terminal"] h1::after{content:"";width:8px;height:14px;background:var(--ink);animation:blink 1s steps(1) infinite;margin-left:-4px}
+  :root[data-theme="terminal"] .proj-head h2::before{content:"~/";color:var(--muted)}
+  :root[data-theme="terminal"] .row .txt::before{content:"";}
+  :root[data-theme="terminal"] input[type=text]::placeholder{color:var(--muted)}
+  :root[data-theme="terminal"] .add::before, :root[data-theme="terminal"] .toolbar::before{content:">";align-self:center;margin-right:8px;font-weight:700}
+  :root[data-theme="terminal"] .tag{text-shadow:none}
+  :root[data-theme="terminal"] button:hover, :root[data-theme="terminal"] .themes button.on, :root[data-theme="terminal"] button.primary{text-shadow:none}
+  @keyframes blink{50%{opacity:0}}
+  /* ---- grim theme: gothic, brass, crimson, bone (original styling) ---- */
+  :root[data-theme="grim"]{ --bg:#0b0907; --card:#16120d; --ink:#e0cfa3; --muted:#8f7d57; --line:#a8823a; --soft:#3b2f1e;
+    --accent-soft:#231b12; --done:#6e604a; --roll:#f1e3bf; --roll-soft:#7d1515; --dot:#a8823a; --dot-op:.42;
+    --serif:"Palatino Linotype","Book Antiqua",Palatino,"Cinzel",Georgia,serif; }
+  :root[data-theme="grim"] body{background:radial-gradient(ellipse at 50% 20%, #1d1710 0%, #0b0907 55%, #050403 100%) fixed;font-family:var(--serif);font-size:14px}
+  :root[data-theme="grim"] header, :root[data-theme="grim"] .summary{border:3px double var(--line);background:linear-gradient(#1a150f,#100d09)}
+  :root[data-theme="grim"] h1{font-family:var(--serif);letter-spacing:.24em;font-size:15px;color:var(--ink)}
+  :root[data-theme="grim"] h1::before{content:"◆";width:auto;height:auto;background:none;color:var(--line);font-size:12px}
+  :root[data-theme="grim"] h1::after{content:"◆";color:var(--line);font-size:12px}
+  :root[data-theme="grim"] .weeknav .label{font-family:var(--serif);letter-spacing:.14em}
+  :root[data-theme="grim"] .stat b{font-family:var(--serif);color:var(--line)}
+  :root[data-theme="grim"] .bar{border-color:var(--line)}
+  :root[data-theme="grim"] .bar i{background:linear-gradient(90deg,#5c0e0e,#a01c1c)}
+  :root[data-theme="grim"] button{font-family:var(--serif);letter-spacing:.12em}
+  :root[data-theme="grim"] button:hover, :root[data-theme="grim"] .themes button.on, :root[data-theme="grim"] button.primary{background:var(--line);color:#0b0907}
+  :root[data-theme="grim"] button.ghost:hover{background:transparent;color:var(--line)}
+  :root[data-theme="grim"] input[type=text], :root[data-theme="grim"] .edit{font-family:var(--serif);background:#0f0c09}
+  :root[data-theme="grim"] .proj{border:3px double var(--line);
+    background:
+      radial-gradient(circle at 7px 7px, #c9a24f 0 2px, #4a3a1c 2.6px, transparent 3px),
+      radial-gradient(circle at calc(100% - 7px) 7px, #c9a24f 0 2px, #4a3a1c 2.6px, transparent 3px),
+      radial-gradient(circle at 7px calc(100% - 7px), #c9a24f 0 2px, #4a3a1c 2.6px, transparent 3px),
+      radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #c9a24f 0 2px, #4a3a1c 2.6px, transparent 3px),
+      linear-gradient(#1b1610,#110e0a)}
+  :root[data-theme="grim"] .proj-head{background:linear-gradient(#621212,#3c0a0a);border-bottom:2px solid var(--line);padding-left:18px}
+  :root[data-theme="grim"] .proj-head h2{font-family:var(--serif);letter-spacing:.12em;color:#f1e3bf;text-shadow:0 1px 0 #000}
+  :root[data-theme="grim"] .proj-head .count, :root[data-theme="grim"] .proj-head .grip, :root[data-theme="grim"] .proj-head button.ghost{color:#d8b56a}
+  :root[data-theme="grim"] .swatch{outline-color:#d8b56a}
+  :root[data-theme="grim"] .proj .minibar{background:#2a2014}
+  :root[data-theme="grim"] .row{border-bottom:1px solid #2a2116}
+  :root[data-theme="grim"] .row input[type=checkbox]{border-color:var(--line)}
+  :root[data-theme="grim"] .row input[type=checkbox]:checked{background:#8e1818;border-color:var(--line)}
+  :root[data-theme="grim"] .row input[type=checkbox]:checked::after{background:var(--ink)}
+  :root[data-theme="grim"] .row.done .txt{text-decoration-color:#b02222;text-decoration-thickness:2px}
+  :root[data-theme="grim"] .pri{font-family:var(--serif)}
+  :root[data-theme="grim"] .pri[data-p="4"], :root[data-theme="grim"] .pri[data-p="5"]{background:#7d1515;color:#f1e3bf;border-color:var(--line)}
+  :root[data-theme="grim"] .pri[data-p="5"]{outline-color:var(--line)}
+  :root[data-theme="grim"] .row[data-p="4"]{box-shadow:inset 2px 0 0 #a01c1c}
+  :root[data-theme="grim"] .row[data-p="5"]{box-shadow:inset 4px 0 0 #a01c1c}
+  :root[data-theme="grim"] .tag{background:#7d1515;color:#f1e3bf;font-family:var(--serif);letter-spacing:.1em}
+  :root[data-theme="grim"] ul.subs .row::before{color:var(--line)}
+  :root[data-theme="grim"] .hint, :root[data-theme="grim"] .footer, :root[data-theme="grim"] .archived{font-family:var(--serif)}
+  *{box-sizing:border-box}
+  html{-webkit-font-smoothing:antialiased}
+  body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 var(--mono);font-feature-settings:"zero" 1,"ss01" 1;letter-spacing:0}
+  .wrap{max-width:1600px;margin:0 auto;padding:20px 20px 48px}
+  header{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:0;border:1px solid var(--line);background:var(--card);margin-bottom:-1px}
+  h1{flex:none;font-size:13px;margin:0;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:10px 12px;display:flex;align-items:center;gap:10px}
+  h1::before{content:"";width:10px;height:10px;background:var(--ink);display:inline-block}
+  .weeknav{display:flex;align-items:stretch;border-left:1px solid var(--line)}
+  .weeknav .label{min-width:240px;text-align:center;font-weight:700;padding:6px 12px;border-left:1px solid var(--line);border-right:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
+  .weeknav .sub{display:block;font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.08em}
+  .weeknav button{border:0;border-radius:0;padding:0 14px}
+  .weeknav #today{border-left:1px solid var(--line)}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:0;padding:5px 10px;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+  button:hover{background:var(--ink);color:var(--bg)}
+  button.primary{background:var(--ink);color:var(--bg)}
+  button.primary:hover{background:var(--card);color:var(--ink)}
+  button.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:2px 5px;letter-spacing:0}
+  button.ghost:hover{color:var(--bg);background:var(--ink)}
+  .summary{background:var(--card);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:stretch;margin-bottom:16px}
+  .stat{padding:8px 14px;border-right:1px solid var(--line);min-width:120px}
+  .stat b{font-size:22px;display:block;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+  .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .bar{flex:1;min-width:180px;height:10px;align-self:center;margin:0 14px;border:1px solid var(--line);background:transparent}
+  .bar i{display:block;height:100%;background:var(--ink);transition:width .2s}
+  .toolbar{display:flex;flex-wrap:wrap;gap:0;margin-bottom:6px;align-items:stretch}
+  .toolbar input{flex:1;min-width:200px;border-right:0}
+  input[type=text]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:0;padding:6px 9px;outline:none}
+  input[type=text]::placeholder{color:var(--muted)}
+  input[type=text]:focus{background:var(--bg);box-shadow:inset 0 -2px 0 var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 28px;padding:0 14px 14px 0}
+  @media (max-width:1100px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .grid{grid-template-columns:minmax(0,1fr)} }
+  .proj{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;position:relative}
+  /* offset dithered drop shadow (halftone dots, like US Graphics diagrams) */
+  .proj::after{content:"";position:absolute;inset:14px -14px -14px 14px;z-index:-1;pointer-events:none;opacity:var(--dot-op);
+    background:
+      radial-gradient(circle, var(--dot) 0.8px, transparent 1.05px) 0 0 / 4px 4px,
+      radial-gradient(circle, var(--dot) 0.8px, transparent 1.05px) 2px 2px / 4px 4px}
+  .proj-head{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 10px;border-bottom:1px solid var(--line)}
+  .swatch{position:relative;width:12px;height:12px;background:var(--c);flex:none;outline:1px solid var(--line);margin-right:4px;cursor:pointer}
+  .swatch:hover{outline:2px solid var(--ink);outline-offset:1px}
+  .swatch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+  .proj-head{cursor:grab}
+  .proj-head:active{cursor:grabbing}
+  .grip{color:var(--muted);font-size:14px;line-height:1;margin-right:-2px;user-select:none}
+  .proj-head:hover .grip{color:var(--ink)}
+  .proj.dragging{opacity:.35}
+  .proj.drop-before::before, .proj.drop-after::before{content:"";position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--ink);z-index:2}
+  .proj.drop-before::before{left:-17px}
+  .proj.drop-after::before{right:-17px}
+  .proj-head h2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .proj-head button.ghost{padding:2px 4px;font-size:11px;flex:none}
+  .proj-head .count{flex:none}
+  .proj.flipped > ul, .proj.flipped > .add, .proj.flipped > .minibar{display:none}
+  .proj.flipping{animation:flipOut .16s ease-in forwards}
+  .proj.flipping-in{animation:flipIn .18s ease-out}
+  @keyframes flipOut{to{transform:perspective(900px) rotateY(90deg)}}
+  @keyframes flipIn{from{transform:perspective(900px) rotateY(-90deg)}to{transform:perspective(900px) rotateY(0)}}
+  .back{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;flex:1}
+  .back-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .sumtext{width:100%;min-height:120px;font:inherit;font-size:12px;line-height:1.5;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:6px 8px;resize:none;overflow:hidden;outline:none;white-space:pre-wrap}
+  .sumtext:focus{box-shadow:inset 0 -2px 0 var(--ink)}
+  .back-actions{display:flex;gap:0;margin-top:auto}
+  .back-actions button + button{border-left:0}
+  .proj.flipped .proj-head [data-act="flip"]{color:var(--ink);font-weight:700}
+  :root[data-theme="grim"] .sumtext{font-family:var(--serif);background:#0f0c09}
+  .proj-head h2{font-size:14px;margin:0;flex:1;font-weight:700;cursor:text;letter-spacing:.02em}
+  .proj-head .count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:2px}
+  .proj .minibar{height:3px;background:var(--soft);margin:0}
+  .proj .minibar i{display:block;height:100%;background:var(--c);transition:width .2s}
+  ul{list-style:none;margin:0;padding:2px 0}
+  .row{display:flex;align-items:flex-start;gap:8px;padding:4px 8px 4px 10px;border-bottom:1px dashed var(--soft)}
+  .row:hover{background:var(--accent-soft)}
+  .row input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:2px 0 0;width:14px;height:14px;border:1px solid var(--ink);border-radius:0;background:transparent;cursor:pointer;flex:none;display:grid;place-content:center}
+  .row input[type=checkbox]:checked{background:var(--ink)}
+  .row input[type=checkbox]:checked::after{content:"";width:6px;height:6px;background:var(--bg)}
+  .row .txt{flex:1;word-break:break-word;cursor:text;white-space:pre-wrap}
+  .row.editing .acts{display:none !important}
+  .row.editing{background:var(--accent-soft)}
+  .row.done .txt{text-decoration:line-through;color:var(--done)}
+  /* ---- priority 1-5: heavier = more important ---- */
+  .pri{flex:none;font-size:10px;line-height:14px;padding:0 3px;min-width:26px;margin-top:1px;text-align:center;letter-spacing:.02em;
+       border:1px dashed var(--soft);color:var(--muted);background:transparent;font-weight:400}
+  .pri:hover{background:transparent;color:var(--ink);border-color:var(--ink)}
+  .pri[data-p="1"]{border:1px solid var(--muted);color:var(--muted)}
+  .pri[data-p="2"]{border:1px solid var(--ink);color:var(--ink)}
+  .pri[data-p="3"]{border:2px solid var(--ink);color:var(--ink);font-weight:700;line-height:12px}
+  .pri[data-p="4"]{border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+  .pri[data-p="5"]{border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;outline:1px solid var(--ink);outline-offset:1px}
+  .pri[data-p="4"]:hover, .pri[data-p="5"]:hover{background:var(--ink);color:var(--bg)}
+  .row[data-p="1"] .txt{color:var(--muted)}
+  .row[data-p="3"] .txt{font-weight:600}
+  .row[data-p="4"] .txt{font-weight:700}
+  .row[data-p="5"] .txt{font-weight:800}
+  .row[data-p="4"]{box-shadow:inset 2px 0 0 var(--ink)}
+  .row[data-p="5"]{box-shadow:inset 4px 0 0 var(--ink)}
+  .row.done .pri{opacity:.35}
+  .row.done .txt{font-weight:400 !important}
+  .row.done{box-shadow:none}
+  :root[data-theme="terminal"] .pri[data-p="4"], :root[data-theme="terminal"] .pri[data-p="5"]{text-shadow:none}
+  /* row buttons float over the right edge on hover, so task text keeps the full width */
+  .row{position:relative}
+  .acts{position:absolute;right:4px;top:2px;display:none;gap:1px;background:var(--accent-soft);box-shadow:-10px 0 8px var(--accent-soft);padding-left:2px}
+  .row:hover .acts, .acts:focus-within{display:flex}
+  .row .act{flex:none;font-size:11px;line-height:1.3;color:var(--ink)}
+  @media (hover:none){ .acts{position:static;display:flex;background:none;box-shadow:none} .row .act{opacity:.7} }
+  ul.subs{padding:0 0 0 22px;margin:0}
+  ul.subs .row{padding:3px 8px;font-size:12px;position:relative}
+  ul.subs .row::before{content:"└";color:var(--muted);flex:none;margin-right:-2px}
+  ul.subs .row input[type=checkbox]{width:12px;height:12px;margin-top:2px}
+  ul.subs .row input[type=checkbox]:checked::after{width:4px;height:4px}
+  .subcount{font-size:11px;color:var(--muted);margin-left:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .subadd{display:flex;gap:0;padding:4px 8px 6px 22px}
+  .subadd input{flex:1;font-size:12px;padding:3px 7px;border-right:0}
+  .subadd button{font-size:11px;padding:3px 8px}
+  .subadd button.ghost{border:1px solid var(--line);border-left:0;color:var(--ink)}
+  .tag{font-size:10px;padding:0 5px;background:var(--roll-soft);color:var(--roll);white-space:nowrap;margin-left:8px;text-transform:uppercase;letter-spacing:.06em;vertical-align:1px}
+  .empty{color:var(--muted);font-size:12px;padding:6px 10px}
+  .add{display:flex;gap:0;padding:8px 10px 10px;margin-top:auto}
+  .add input{flex:1;border-right:0}
+  .edit{flex:1;width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:1px 5px;outline:none;resize:none;overflow:hidden;line-height:1.5;box-shadow:inset 0 -2px 0 var(--ink);white-space:pre-wrap;word-break:break-word}
+  .archived{margin-top:20px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .archived .chip{text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:0 0 0 8px;margin:4px 6px 0 0;background:var(--card);color:var(--ink)}
+  .archived .chip button{padding:2px 8px;font-size:11px;border:0;border-left:1px solid var(--line)}
+  .footer{margin-top:24px;display:flex;gap:0;flex-wrap:wrap;color:var(--muted);font-size:11px;align-items:center;text-transform:uppercase;letter-spacing:.06em}
+  .footer button + button{border-left:0}
+  .footer span{margin-left:12px}
+  /* ---- music player + visualizer ---- */
+  .player{display:flex;align-items:center;gap:4px;padding:0 10px;border-left:1px solid var(--line);min-width:0;flex:1;max-width:460px}
+  .viz{display:flex;align-items:flex-end;gap:2px;height:22px;padding:2px 4px;border:0;background:transparent;cursor:pointer;flex:none}
+  .viz:hover{background:transparent}
+  .viz span{display:block;width:3px;height:2px;background:var(--ink);transition:height .08s linear}
+  .pbtn{border:0;background:transparent;padding:3px 6px;font-size:11px;flex:none;letter-spacing:0}
+  .pbtn:hover{background:var(--ink);color:var(--bg)}
+  .ptitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--muted);padding:0 4px}
+  .player.playing .ptitle{color:var(--ink)}
+  .dock{position:fixed;right:16px;bottom:16px;width:340px;z-index:60;background:var(--card);border:1px solid var(--line);box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column}
+  .dock[hidden]{display:none}
+  .dock-head{display:flex;align-items:center;justify-content:space-between;padding:5px 6px 5px 10px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  .dock-note{font-size:11px;color:var(--muted);padding:8px 10px 0;line-height:1.4}
+  .dock-add{display:flex;padding:8px 8px 4px}
+  .dock-add input{flex:1;border-right:0;font-size:12px}
+  .dock-files{padding:2px 8px 4px}
+  .dock-files button{width:100%}
+  .tracks li .tkind{font-size:9px;border:1px solid var(--line);padding:0 3px;flex:none;letter-spacing:.04em;color:var(--muted)}
+  .pbtn.live{background:var(--ink);color:var(--bg)}
+  .dock-msg{font-size:11px;color:var(--muted);padding:0 10px;min-height:4px}
+  .tracks{max-height:190px;overflow:auto;padding:4px 0 6px}
+  .tracks li{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 10px;cursor:pointer;font-size:12px;border-bottom:1px dashed var(--soft)}
+  .tracks li:hover{background:var(--accent-soft)}
+  .tracks li.on{font-weight:700}
+  .tracks li.on::before{content:"▶";font-size:9px}
+  .tracks li .tname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tracks li button{padding:0 5px;font-size:11px}
+  :root[data-theme="grim"] .dock{border:3px double var(--line);box-shadow:5px 5px 0 #000}
+  :root[data-theme="grim"] .viz span{background:linear-gradient(#c9a24f,#7d1515)}
+  @media (max-width:1100px){ .player .ptitle{display:none} }
+  /* ---- sync button + sign-in panel ---- */
+  #syncBtn.on{background:var(--ink);color:var(--bg)}
+  #syncBtn.err{border-style:dashed}
+  .modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal[hidden]{display:none}
+  .mpanel{background:var(--card);border:1px solid var(--line);box-shadow:6px 6px 0 var(--ink);width:100%;max-width:380px}
+  .mbody{padding:12px;display:flex;flex-direction:column;gap:8px}
+  .mbody input[type=text], .mbody input[type=password]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:8px 10px;outline:none;width:100%}
+  .mtext{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
+  .mrow{display:flex;gap:0;flex-wrap:wrap}
+  .mrow button + button{border-left:0}
+  .wide{width:100%;padding:9px}
+  .or{text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .auth-msg{font-size:12px;color:var(--ink);min-height:1em}
+  .modal .in-only{display:none}
+  .modal.signed .in-only{display:flex;flex-direction:column;gap:8px}
+  .modal.signed .out-only{display:none}
+  :root[data-theme="grim"] .mpanel{border:3px double var(--line)}
+  /* ---- touch + phone layout ---- */
+  .mv{display:none}
+  @media (hover:none){
+    .mv{display:inline-block}
+    .proj-head .grip{display:none}
+    .proj-head{cursor:default}
+    button, .pri{min-height:28px}
+    .row{padding-top:6px;padding-bottom:6px}
+    .row input[type=checkbox]{width:18px;height:18px}
+  }
+  @media (max-width:760px){
+    .wrap{padding:10px 10px 40px}
+    header{flex-direction:column}
+    h1{border-bottom:1px solid var(--line)}
+    .player{border-left:0;border-bottom:1px solid var(--line);max-width:none;padding:4px 8px}
+    .player .ptitle{display:block}
+    .weeknav{border-left:0;flex-wrap:wrap}
+    .weeknav .label{flex:1;min-width:0;border-left:0;padding:6px 4px;font-size:12px}
+    header > *{width:100%;min-width:0}
+    .weeknav > button{flex:none}
+    .themes{width:100%;border-left:0;border-top:1px solid var(--line)}
+    .themes button{flex:1;padding:8px 0}
+    .weeknav #today{padding:0 10px}
+    .stat{min-width:0;flex:1;padding:6px 10px}
+    .stat b{font-size:18px}
+    .summary .bar{flex-basis:100%;margin:8px 10px}
+    .hint{display:none}
+    .grid{gap:24px;padding:0 10px 10px 0}
+    .dock{left:8px;right:8px;width:auto;bottom:8px}
+    .footer{gap:6px}
+    .footer button + button{border-left:1px solid var(--line)}
+    .footer span{margin-left:0;width:100%}
+  }
+  .hint{color:var(--muted);font-size:11px;margin:0 0 14px}
+  .dot{width:9px;height:9px;background:var(--c);flex:none;outline:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Weekly To-Do</h1>
+    <div class="player" id="player">
+      <button class="viz" id="viz" title="Show playlist" aria-label="Show playlist"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></button>
+      <button class="pbtn" id="pPrev" title="Previous track">|◀</button>
+      <button class="pbtn" id="pPlay" title="Play">▶</button>
+      <button class="pbtn" id="pNext" title="Next track">▶|</button>
+      <span class="ptitle" id="pTitle">No tracks — add a YouTube link or music files</span>
+      <button class="pbtn" id="pSync" title="Make the bars follow a YouTube tab's sound">SYNC</button>
+      <button class="pbtn" id="pList" title="Playlist">♪ List</button>
+    </div>
+    <div class="weeknav">
+      <button id="prev" title="Previous week">‹</button>
+      <div class="label" id="weekLabel"></div>
+      <button id="next" title="Next week">›</button>
+      <button id="today">This week</button>
+      <div class="themes" id="themes">
+        <button data-theme="light" title="Light mode">Light</button>
+        <button data-theme="dark" title="Dark mode">Dark</button>
+        <button data-theme="terminal" title="Terminal mode">Term</button>
+        <button data-theme="grim" title="Grimdark gothic mode">Grim</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="summary">
+    <div class="stat"><b id="sDone">0</b><span>done this week</span></div>
+    <div class="stat"><b id="sOpen">0</b><span>still open</span></div>
+    <div class="stat"><b id="sRoll">0</b><span>rolled over</span></div>
+    <div class="bar"><i id="sBar" style="width:0"></i></div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="newProj" placeholder="Add a project (e.g. New Client Onboarding)…">
+    <button class="primary" id="addProj">Add project</button>
+  </div>
+  <p class="hint">Unfinished tasks roll into next week automatically · Click P– on a task to set priority 1–5 (right-click lowers) · FLIP a card for a copy-ready weekly summary · Drag a project by its header to reorder · +SUB adds subtasks · EDIT (or double-click) to edit · Enter saves · Shift+Enter adds a line · Esc cancels.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="archived" id="archived"></div>
+
+  <div class="footer">
+    <button id="exportBtn">Export backup</button>
+    <button id="importBtn">Import backup</button>
+    <button id="copyAllBtn" title="Copy the summary of every project for the week shown">Copy all summaries</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <button id="syncBtn">☁ Sign in to sync</button>
+    <span id="saveNote"></span>
+    <span id="syncNote"></span>
+  </div>
+</div>
+
+<div class="dock" id="dock" hidden>
+  <div class="dock-head"><span>Playlist</span><button class="ghost" id="dockClose" title="Hide playlist">×</button></div>
+  <div class="dock-note"><b>FILE</b> tracks play right here and the bars follow the music. <b>YT</b> tracks open in a YouTube tab; press <b>SYNC</b> and share that tab (tick "Share tab audio") to make the bars follow it.</div>
+  <div class="dock-add"><input type="text" id="trackUrl" placeholder="Paste a YouTube link…"><button class="primary" id="trackAdd">Add</button></div>
+  <div class="dock-files"><button id="fileAdd">+ Add music files</button><input type="file" id="fileIn" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple hidden></div>
+  <audio id="audioEl" preload="auto"></audio>
+  <div class="dock-msg" id="dockMsg"></div>
+  <ul class="tracks" id="tracks"></ul>
+</div>
+<div class="modal" id="syncModal" hidden>
+  <div class="mpanel">
+    <div class="dock-head"><span>Sync across devices</span><button class="ghost" id="syncClose" title="Close">×</button></div>
+    <div class="mbody">
+      <div class="out-only">
+        <p class="mtext">Sign in on your phone and computer with the same account and your list stays the same on both.</p>
+        <button class="primary wide" id="authGoogle">Sign in with Google</button>
+        <div class="or">or use email</div>
+        <input type="text" id="authEmail" placeholder="Email" autocomplete="email" inputmode="email">
+        <input type="password" id="authPass" placeholder="Password" autocomplete="current-password">
+        <div class="mrow"><button id="authIn">Sign in</button><button id="authNew">Create account</button><button class="ghost" id="authReset">Forgot?</button></div>
+        <div class="mtext" style="margin-top:6px">The first time you sign in, this device's list is combined with the one saved online, so nothing is lost.</div>
+      </div>
+      <div class="in-only">
+        <p class="mtext">Signed in as <b id="syncWho"></b></p>
+        <p class="mtext" id="syncState"></p>
+        <div class="mrow"><button id="syncNow">Sync now</button><button id="authOut">Sign out</button></div>
+        <p class="mtext">Music files you add stay on the device you added them on. YouTube links sync.</p>
+      </div>
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const KEY = 'weekly-todo-v1';
+  const PALETTE = ['#2f6fde','#0f9d74','#c2410c','#8b5cf6','#d9467a','#0891b2','#ca8a04','#4b5563'];
+
+  // ---------- dates (weeks start Monday) ----------
+  function mondayOf(d){
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = (x.getDay() + 6) % 7; // Mon=0
+    x.setDate(x.getDate() - day);
+    return x;
+  }
+  function key(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function parse(k){ const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); }
+  function addWeeks(k, n){ const d = parse(k); d.setDate(d.getDate() + 7*n); return key(d); }
+  const THIS_WEEK = key(mondayOf(new Date()));
+  const fmt = d => d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+
+  // ---------- state ----------
+  const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  function defaultState(){
+    const names = ['SABF-10','2mL TF','Exact Sciences','MasterControl'];
+    return {
+      projects: names.map((n,i) => ({id: uid(), name: n, color: PALETTE[i], archived: false})),
+      tasks: []
+    };
+  }
+  let memoryOnly = false;
+  function load(){
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) return JSON.parse(raw);
+    } catch(e){ memoryOnly = true; }
+    return defaultState();
+  }
+  let state = load();
+  let week = THIS_WEEK;
+
+  let onSaved = null;   // set by cloud sync
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ memoryOnly = true; }
+    document.getElementById('saveNote').textContent = memoryOnly
+      ? 'Saving is unavailable in this view — use Export backup to keep your list.'
+      : 'Saved automatically.';
+    if (onSaved) onSaved();
+  }
+
+  // A task belongs to week W if it was created on/before W and is either still open or was completed on/after W.
+  // That is what makes unfinished tasks roll forward automatically.
+  function tasksFor(projectId, w){
+    return state.tasks.filter(t => t.projectId === projectId && t.createdWeek <= w && (!t.doneWeek || t.doneWeek >= w));
+  }
+  const isDoneIn = (t, w) => t.doneWeek === w;
+  // A subtask stays crossed off once done (it rolls forward with its parent task), but shows open in weeks before it was finished.
+  const subDone = (s, w) => !!s.doneWeek && s.doneWeek <= w;
+  const openSub = new Set(); // tasks whose "add subtask" box is open
+  const flipped = new Set(); // projects currently showing their summary side
+
+  // ---------- weekly summary text (for copying into a tracker) ----------
+  function weekLabel(w){
+    const mon = parse(w), sun = parse(w); sun.setDate(sun.getDate() + 6);
+    return `${fmt(mon)} – ${fmt(sun)}, ${sun.getFullYear()}`;
+  }
+  const oneLine = t => t.replace(/\s*\n\s*/g, ' — ').trim();
+  function summaryText(p, w){
+    const list = tasksFor(p.id, w).sort((a,b) => ((b.priority||0) - (a.priority||0)) || a.order - b.order);
+    const done = list.filter(t => isDoneIn(t, w));
+    const open = list.filter(t => !isDoneIn(t, w));
+    const lines = [`${p.name} — Week of ${weekLabel(w)}`, ''];
+    lines.push(`Completed (${done.length}):`);
+    if (!done.length) lines.push('- None this week');
+    done.forEach(t => {
+      lines.push(`- ${oneLine(t.text)}`);
+      (t.subtasks || []).filter(s => subDone(s, w)).forEach(s => lines.push(`    - ${oneLine(s.text)}`));
+    });
+    lines.push('', `In progress (${open.length}):`);
+    if (!open.length) lines.push('- Nothing outstanding');
+    open.forEach(t => {
+      const subs = t.subtasks || [];
+      const sd = subs.filter(s => subDone(s, w));
+      const note = subs.length ? ` (${sd.length}/${subs.length} subtasks done)` : '';
+      lines.push(`- ${oneLine(t.text)}${note}`);
+      subs.filter(s => s.doneWeek === w).forEach(s => lines.push(`    - Done this week: ${oneLine(s.text)}`));
+    });
+    return lines.join('\n');
+  }
+  function copyText(text, btn){
+    const ok = () => { if (!btn) return; const old = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = old; }, 1500); };
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); } catch(e){ alert('Copy failed — select the text and press Ctrl+C.'); }
+      ta.remove();
+    };
+    try {
+      if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(ok, fallback);
+      else fallback();
+    } catch(e){ fallback(); }
+  }
+  let dragId = null;          // project being dragged
+  function clearDrag(){
+    dragId = null;
+    document.querySelectorAll('.dragging,.drop-before,.drop-after').forEach(el => el.classList.remove('dragging','drop-before','drop-after'));
+  }
+  function focusSub(tid){
+    const el = document.querySelector(`.subadd[data-tid="${tid}"] input`);
+    if (el) el.focus();
+  }
+
+  // ---------- render ----------
+  const grid = document.getElementById('grid');
+
+  function render(){
+    const mon = parse(week), sun = parse(week); sun.setDate(sun.getDate()+6);
+    const rel = week === THIS_WEEK ? 'This week' : (week < THIS_WEEK ? 'Past week' : 'Upcoming week');
+    document.getElementById('weekLabel').innerHTML = `Week of ${fmt(mon)} – ${fmt(sun)}<span class="sub">${rel}</span>`;
+
+    let done = 0, open = 0, roll = 0;
+    grid.innerHTML = '';
+    const active = state.projects.filter(p => !p.archived);
+
+    active.forEach(p => {
+      const list = tasksFor(p.id, week).sort((a,b) => (isDoneIn(a,week) - isDoneIn(b,week)) || ((b.priority||0) - (a.priority||0)) || a.order - b.order);
+      const pd = list.filter(t => isDoneIn(t, week)).length;
+      done += pd; open += list.length - pd;
+      roll += list.filter(t => t.createdWeek < week && !isDoneIn(t, week)).length;
+
+      const card = document.createElement('section');
+      card.className = 'proj';
+      card.style.setProperty('--c', p.color);
+      card.innerHTML = `
+        <div class="proj-head" draggable="true" title="Drag to reorder">
+          <label class="swatch" title="Change project color"><input type="color" aria-label="Project color"></label>
+          <span class="grip" aria-hidden="true">⠿</span>
+          <h2 title="Double-click to rename"></h2>
+          <span class="count">${pd}/${list.length}</span>
+          <button class="ghost mv" data-act="up" title="Move project earlier">↑</button><button class="ghost mv" data-act="down" title="Move project later">↓</button>
+          <button class="ghost" data-act="flip" title="Flip card: weekly summary">${flipped.has(p.id) ? "TASKS" : "FLIP"}</button>
+          <button class="ghost" data-act="rename" title="Rename project">EDIT</button>
+          <button class="ghost" data-act="archive" title="Remove project">×</button>
+        </div>
+        <div class="minibar"><i style="width:${list.length ? (pd/list.length*100) : 0}%"></i></div>
+        <ul></ul>
+        <div class="add">
+          <input type="text" placeholder="Add a task…">
+          <button>Add</button>
+        </div>`;
+      const colorIn = card.querySelector('.swatch input');
+      colorIn.value = /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '#2f6fde';
+      colorIn.addEventListener('input', () => { p.color = colorIn.value; card.style.setProperty('--c', p.color); });
+      colorIn.addEventListener('change', () => { p.color = colorIn.value; save(); render(); });
+      const h2 = card.querySelector('h2');
+      h2.textContent = p.name;
+      const renameProj = () => inlineEdit(h2, p.name, v => { p.name = v; });
+      h2.ondblclick = renameProj;
+      card.querySelector('[data-act="rename"]').onclick = renameProj;
+      const moveProj = dir => {
+        const act = state.projects.filter(x => !x.archived);
+        const i = act.findIndex(x => x.id === p.id), j = i + dir;
+        if (j < 0 || j >= act.length) return;
+        const a = state.projects.indexOf(act[i]), b = state.projects.indexOf(act[j]);
+        [state.projects[a], state.projects[b]] = [state.projects[b], state.projects[a]];
+        save(); render();
+      };
+      card.querySelector('[data-act="up"]').onclick = () => moveProj(-1);
+      card.querySelector('[data-act="down"]').onclick = () => moveProj(1);
+      card.querySelector('[data-act="flip"]').onclick = () => {
+        card.classList.add('flipping');
+        setTimeout(() => {
+          if (flipped.has(p.id)) flipped.delete(p.id); else flipped.add(p.id);
+          render();
+          const again = grid.querySelector(`[data-pid="${p.id}"]`);
+          if (again){ again.classList.add('flipping-in'); setTimeout(() => again.classList.remove('flipping-in'), 200); }
+        }, 160);
+      };
+      if (flipped.has(p.id)){
+        card.classList.add('flipped');
+        const back = document.createElement('div');
+        back.className = 'back';
+        back.innerHTML = '<div class="back-label">Weekly summary · edit freely before copying</div><textarea class="sumtext" spellcheck="true"></textarea><div class="back-actions"><button class="primary" data-act="copy">Copy</button><button data-act="unflip">Back to tasks</button></div>';
+        const ta = back.querySelector('textarea');
+        ta.value = summaryText(p, week);
+        const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        ta.addEventListener('input', grow);
+        back.querySelector('[data-act="copy"]').onclick = e => copyText(ta.value, e.currentTarget);
+        back.querySelector('[data-act="unflip"]').onclick = () => card.querySelector('[data-act="flip"]').click();
+        card.appendChild(back);
+        requestAnimationFrame(grow);
+      }
+
+      const ul = card.querySelector('ul');
+      if (!list.length){
+        ul.innerHTML = '<div class="empty">No tasks yet for this week.</div>';
+      }
+      list.forEach(t => {
+        if (!Array.isArray(t.subtasks)) t.subtasks = [];
+        const li = document.createElement('li');
+        const row = document.createElement('div');
+        row.className = 'row';
+        const isDone = isDoneIn(t, week);
+        if (isDone) row.classList.add('done');
+        const pr = t.priority || 0;
+        row.dataset.p = pr;
+        row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><button class="pri" data-p="${pr}" title="Priority ${pr || 'not set'} — click to raise, right-click to lower">${pr ? 'P' + pr : 'P–'}</button><span class="txt"></span><span class="acts"><button class="ghost act sub" title="Add subtask">+SUB</button><button class="ghost act edt" title="Edit task">EDIT</button><button class="ghost act del" title="Delete task">DEL</button></span>`;
+        const txt = row.querySelector('.txt');
+        txt.textContent = t.text;
+        if (t.subtasks.length){
+          const sc = document.createElement('span');
+          sc.className = 'subcount';
+          sc.textContent = `${t.subtasks.filter(s => subDone(s, week)).length}/${t.subtasks.length}`;
+          txt.appendChild(sc);
+        }
+        if (t.createdWeek < week && !isDone){
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          const weeks = Math.round((parse(week) - parse(t.createdWeek)) / (7*864e5));
+          tag.textContent = weeks === 1 ? 'rolled over' : `rolled over ×${weeks}`;
+          txt.appendChild(tag);
+        }
+        row.querySelector('input').onchange = e => {
+          t.doneWeek = e.target.checked ? week : null;
+          save(); render();
+        };
+        const priBtn = row.querySelector('.pri');
+        priBtn.onclick = () => { if (priBtn._lp) { priBtn._lp = false; return; } t.priority = ((t.priority || 0) + 1) % 6; save(); render(); };
+        priBtn.oncontextmenu = e => { e.preventDefault(); if (priBtn._lp) return; t.priority = ((t.priority || 0) + 5) % 6; save(); render(); };
+        // touch: press and hold to lower
+        priBtn.addEventListener('touchstart', () => {
+          priBtn._lp = false;
+          priBtn._timer = setTimeout(() => { priBtn._lp = true; t.priority = ((t.priority || 0) + 5) % 6; save(); render(); }, 550);
+        }, { passive: true });
+        ['touchend', 'touchmove', 'touchcancel'].forEach(ev => priBtn.addEventListener(ev, e => { clearTimeout(priBtn._timer); if (priBtn._lp && ev === 'touchend') e.preventDefault(); }));
+        const editTask = () => inlineEdit(txt, t.text, v => { t.text = v; });
+        txt.ondblclick = editTask;
+        row.querySelector('.edt').onclick = editTask;
+        row.querySelector('.del').onclick = () => {
+          if (confirm('Delete this task and its subtasks everywhere (including past weeks)?')){
+            state.tasks = state.tasks.filter(x => x.id !== t.id); save(); render();
+          }
+        };
+        row.querySelector('.sub').onclick = () => {
+          if (openSub.has(t.id)) openSub.delete(t.id); else openSub.add(t.id);
+          render(); focusSub(t.id);
+        };
+        li.appendChild(row);
+
+        // ----- subtasks -----
+        if (t.subtasks.length || openSub.has(t.id)){
+          const subs = document.createElement('ul');
+          subs.className = 'subs';
+          t.subtasks.forEach(s => {
+            const sli = document.createElement('li');
+            const srow = document.createElement('div');
+            srow.className = 'row';
+            const sd = subDone(s, week);
+            if (sd) srow.classList.add('done');
+            srow.innerHTML = `<input type="checkbox" ${sd ? 'checked' : ''}><span class="txt"></span><span class="acts"><button class="ghost act edt" title="Edit subtask">EDIT</button><button class="ghost act del" title="Delete subtask">DEL</button></span>`;
+            const stxt = srow.querySelector('.txt');
+            stxt.textContent = s.text;
+            srow.querySelector('input').onchange = e => {
+              s.doneWeek = e.target.checked ? week : null;
+              save(); render();
+            };
+            const editSub = () => inlineEdit(stxt, s.text, v => { s.text = v; });
+            stxt.ondblclick = editSub;
+            srow.querySelector('.edt').onclick = editSub;
+            srow.querySelector('.del').onclick = () => {
+              t.subtasks = t.subtasks.filter(x => x.id !== s.id); save(); render();
+            };
+            sli.appendChild(srow);
+            subs.appendChild(sli);
+          });
+          if (openSub.has(t.id)){
+            const box = document.createElement('div');
+            box.className = 'subadd';
+            box.dataset.tid = t.id;
+            box.innerHTML = '<input type="text" placeholder="Add a subtask…"><button>Add</button><button class="ghost" title="Close">Done</button>';
+            const sin = box.querySelector('input');
+            const addSub = () => {
+              const v = sin.value.trim(); if (!v) return;
+              t.subtasks.push({id: uid(), text: v, doneWeek: null});
+              save(); render(); focusSub(t.id);
+            };
+            sin.onkeydown = e => {
+              if (e.key === 'Enter') addSub();
+              if (e.key === 'Escape'){ openSub.delete(t.id); render(); }
+            };
+            box.children[1].onclick = addSub;
+            box.children[2].onclick = () => { openSub.delete(t.id); render(); };
+            subs.appendChild(box);
+          }
+          li.appendChild(subs);
+        }
+        ul.appendChild(li);
+      });
+
+      const inp = card.querySelector('.add input');
+      const addTask = () => {
+        const v = inp.value.trim(); if (!v) return;
+        state.tasks.push({id: uid(), projectId: p.id, text: v, createdWeek: week, doneWeek: null, order: Date.now()});
+        save(); render();
+        const again = grid.querySelector(`[data-pid="${p.id}"] .add input`); if (again) again.focus();
+      };
+      card.dataset.pid = p.id;
+      inp.onkeydown = e => { if (e.key === 'Enter') addTask(); };
+      card.querySelector('.add button').onclick = addTask;
+      card.querySelector('[data-act="archive"]').onclick = () => {
+        if (confirm(`Remove "${p.name}" from your list? You can bring it back from Removed projects below.`)){
+          p.archived = true; save(); render();
+        }
+      };
+      // ----- drag to reorder -----
+      const head = card.querySelector('.proj-head');
+      head.addEventListener('dragstart', e => {
+        if (e.target.closest('input')) { e.preventDefault(); return; }
+        dragId = p.id;
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', p.id); } catch(_){}
+        try { e.dataTransfer.setDragImage(card, 24, 18); } catch(_){}
+        requestAnimationFrame(() => card.classList.add('dragging'));
+      });
+      head.addEventListener('dragend', clearDrag);
+      card.addEventListener('dragover', e => {
+        if (!dragId || dragId === p.id) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        const r = card.getBoundingClientRect();
+        const after = e.clientX > r.left + r.width / 2;
+        grid.querySelectorAll('.drop-before,.drop-after').forEach(el => { if (el !== card) el.classList.remove('drop-before','drop-after'); });
+        card.classList.toggle('drop-after', after);
+        card.classList.toggle('drop-before', !after);
+      });
+      card.addEventListener('dragleave', e => {
+        if (!card.contains(e.relatedTarget)) card.classList.remove('drop-before','drop-after');
+      });
+      card.addEventListener('drop', e => {
+        e.preventDefault();
+        if (!dragId || dragId === p.id) return clearDrag();
+        const after = card.classList.contains('drop-after');
+        const from = state.projects.findIndex(x => x.id === dragId);
+        const [moved] = state.projects.splice(from, 1);
+        let to = state.projects.findIndex(x => x.id === p.id);
+        if (after) to += 1;
+        state.projects.splice(to, 0, moved);
+        dragId = null;
+        save(); render();
+      });
+      grid.appendChild(card);
+    });
+
+    if (!active.length) grid.innerHTML = '<div class="empty">No projects yet — add one above.</div>';
+
+    const total = done + open;
+    document.getElementById('sDone').textContent = done;
+    document.getElementById('sOpen').textContent = open;
+    document.getElementById('sRoll').textContent = roll;
+    document.getElementById('sBar').style.width = total ? (done/total*100) + '%' : '0';
+
+    // archived projects
+    const arch = state.projects.filter(p => p.archived);
+    const box = document.getElementById('archived');
+    box.innerHTML = '';
+    if (arch.length){
+      box.append('Removed projects: ');
+      arch.forEach(p => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.style.setProperty('--c', p.color);
+        chip.innerHTML = '<span class="dot"></span><span></span><button>Restore</button><button title="Delete project and its tasks permanently">Delete</button>';
+        chip.children[1].textContent = p.name;
+        chip.children[2].onclick = () => { p.archived = false; save(); render(); };
+        chip.children[3].onclick = () => {
+          if (confirm(`Permanently delete "${p.name}" and all of its tasks?`)){
+            state.projects = state.projects.filter(x => x.id !== p.id);
+            state.tasks = state.tasks.filter(t => t.projectId !== p.id);
+            save(); render();
+          }
+        };
+        box.appendChild(chip);
+      });
+    }
+  }
+
+  function inlineEdit(el, value, commit){
+    // Multi-line, auto-growing box so the whole task text is visible while editing.
+    const input = document.createElement('textarea');
+    input.className = 'edit'; input.rows = 1; input.value = value; input.spellcheck = true;
+    const grow = () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; };
+    input.addEventListener('input', grow);
+    const row = el.closest('.row'); if (row) row.classList.add('editing');
+    el.replaceWith(input); grow(); input.focus(); input.select();
+    let finished = false;
+    const finish = ok => {
+      if (finished) return; finished = true;
+      const v = input.value.trim();
+      if (ok && v) { commit(v); save(); }
+      render();
+    };
+    input.onkeydown = e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); finish(true); }
+      if (e.key === 'Escape') finish(false);
+    };
+    input.onblur = () => finish(true);
+  }
+
+  // ---------- controls ----------
+  document.getElementById('prev').onclick = () => { week = addWeeks(week, -1); render(); };
+  document.getElementById('next').onclick = () => { week = addWeeks(week, 1); render(); };
+  document.getElementById('today').onclick = () => { week = THIS_WEEK; render(); };
+
+  const newProj = document.getElementById('newProj');
+  const addProject = () => {
+    const v = newProj.value.trim(); if (!v) return;
+    const used = state.projects.length;
+    state.projects.push({id: uid(), name: v, color: PALETTE[used % PALETTE.length], archived: false});
+    newProj.value = ''; save(); render();
+  };
+  document.getElementById('addProj').onclick = addProject;
+  newProj.onkeydown = e => { if (e.key === 'Enter') addProject(); };
+
+  document.getElementById('copyAllBtn').onclick = e => {
+    const text = state.projects.filter(p => !p.archived).map(p => summaryText(p, week)).join('\n\n----------------------------------------\n\n');
+    copyText(text, e.currentTarget);
+  };
+  document.getElementById('exportBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `weekly-todo-backup-${THIS_WEEK}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  const fileIn = document.getElementById('importFile');
+  document.getElementById('importBtn').onclick = () => fileIn.click();
+  fileIn.onchange = () => {
+    const f = fileIn.files[0]; if (!f) return;
+    f.text().then(txt => {
+      try {
+        const data = JSON.parse(txt);
+        if (!Array.isArray(data.projects) || !Array.isArray(data.tasks)) throw 0;
+        if (confirm('Replace your current list with this backup?')){ state = data; save(); render(); }
+      } catch(e){ alert('That file is not a valid backup.'); }
+      fileIn.value = '';
+    });
+  };
+
+  // ---------- music player: YouTube (in a tab) + local files, with a real-audio visualizer ----------
+  // YouTube can't play inside this page (Error 153), so YouTube tracks open in a browser tab.
+  // The bars follow the real sound when (a) a local music file is playing in the page, or
+  // (b) "Sync" is on: the person shares the YouTube tab's audio with this page (Edge/Chrome tab sharing).
+  // Otherwise, while a YouTube tab is playing, the bars just bounce.
+  if (!Array.isArray(state.tracks)) state.tracks = [];
+  const WIN_NAME = 'weekly-todo-music';
+  const P = { win: null, playing: false, watch: null, openedAt: 0, external: false, loadedFile: null, objUrl: null };
+  const $ = id => document.getElementById(id);
+  const playerEl = $('player'), dock = $('dock'), tracksEl = $('tracks'), msg = $('dockMsg'), audioEl = $('audioEl');
+  const isFile = t => !!t && t.type === 'file';
+
+  // ----- audio engine -----
+  const AUDIO = { ctx: null, analyser: null, data: null, elSource: null, syncStream: null, syncSource: null };
+  function ensureCtx(){
+    if (!AUDIO.ctx){
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      AUDIO.ctx = new C();
+      AUDIO.analyser = AUDIO.ctx.createAnalyser();
+      AUDIO.analyser.fftSize = 256;
+      AUDIO.analyser.smoothingTimeConstant = 0.72;
+      AUDIO.data = new Uint8Array(AUDIO.analyser.frequencyBinCount);
+    }
+    if (AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume().catch(() => {});
+    return AUDIO.ctx;
+  }
+  function hookAudioEl(){
+    if (AUDIO.elSource) return;
+    const c = ensureCtx(); if (!c) return;
+    try {
+      AUDIO.elSource = c.createMediaElementSource(audioEl);
+      AUDIO.elSource.connect(AUDIO.analyser);
+      AUDIO.elSource.connect(c.destination);
+    } catch(e){ AUDIO.elSource = null; }
+  }
+
+  // ----- local file storage (IndexedDB), with an in-memory fallback for this session -----
+  const memFiles = new Map();
+  let dbp = null;
+  function idb(){
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
+      let r;
+      try { r = indexedDB.open('weekly-todo-audio', 1); } catch(e){ return rej(e); }
+      r.onupgradeneeded = () => r.result.createObjectStore('files');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return dbp;
+  }
+  async function idbDo(mode, fn){
+    const db = await idb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('files', mode);
+      const out = fn(tx.objectStore('files'));
+      tx.oncomplete = () => res(out && 'result' in out ? out.result : undefined);
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  const idbPut = (k, v) => idbDo('readwrite', s => s.put(v, k));
+  const idbGet = k => idbDo('readonly', s => s.get(k));
+  const idbDel = k => idbDo('readwrite', s => s.delete(k));
+  async function getBlob(t){
+    if (memFiles.has(t.fileId)) return memFiles.get(t.fileId);
+    try { const b = await idbGet(t.fileId); if (b) memFiles.set(t.fileId, b); return b || null; } catch(e){ return null; }
+  }
+
+  function parseYouTube(url){
+    const u = (url || '').trim();
+    if (/^[\w-]{11}$/.test(u)) return u;
+    const m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|music\.youtube\.com\/watch\?(?:.*&)?v=)([\w-]{11})/i);
+    return m ? m[1] : null;
+  }
+  const currentTrack = () => state.tracks.find(t => t.id === state.currentTrack) || state.tracks[0] || null;
+
+  function setPlaying(on){
+    P.playing = on;
+    playerEl.classList.toggle('playing', on);
+    const t = currentTrack();
+    if (isFile(t)){ $('pPlay').textContent = on ? '❚❚' : '▶'; $('pPlay').title = on ? 'Pause' : 'Play'; }
+    else { $('pPlay').textContent = on ? '■' : '▶'; $('pPlay').title = on ? 'Stop (closes the music tab)' : 'Play'; }
+  }
+  function renderPlayer(){
+    const t = currentTrack();
+    $('pTitle').textContent = t ? t.title : 'No tracks — add a YouTube link or music files';
+    $('pTitle').title = t ? t.title : '';
+    tracksEl.innerHTML = '';
+    if (!state.tracks.length){ tracksEl.innerHTML = '<li style="cursor:default;color:var(--muted)">No tracks yet.</li>'; }
+    state.tracks.forEach((tr, i) => {
+      const li = document.createElement('li');
+      if (t && tr.id === t.id) li.classList.add('on');
+      li.innerHTML = `<span class="tkind">${isFile(tr) ? 'FILE' : 'YT'}</span><span class="tname"></span><button class="ghost" title="Rename">EDIT</button><button class="ghost" title="Remove">×</button>`;
+      li.querySelector('.tname').textContent = `${i + 1}. ${tr.title}`;
+      li.onclick = e => { if (e.target.closest('button')) return; ensureCtx(); playTrack(tr); };
+      li.children[2].onclick = () => {
+        const v = prompt('Track name:', tr.title);
+        if (v && v.trim()){ tr.title = v.trim(); save(); renderPlayer(); }
+      };
+      li.children[3].onclick = () => {
+        if (isFile(tr)){
+          if (P.loadedFile === tr.id){ audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); P.loadedFile = null; setPlaying(false); }
+          memFiles.delete(tr.fileId); idbDel(tr.fileId).catch(() => {});
+        }
+        state.tracks = state.tracks.filter(x => x.id !== tr.id);
+        if (t && tr.id === t.id) state.currentTrack = state.tracks[0] ? state.tracks[0].id : null;
+        save(); renderPlayer(); setPlaying(P.playing);
+      };
+      tracksEl.appendChild(li);
+    });
+  }
+
+  // ----- YouTube in a browser tab -----
+  function openYouTube(t){
+    const url = `https://www.youtube.com/watch?v=${t.videoId}&autoplay=1`;
+    let w = null;
+    // no size/position features = opens as a normal browser tab; the name makes next/previous reuse that tab
+    try { w = window.open(url, WIN_NAME); } catch(e){ w = null; }
+    if (!w){
+      msg.textContent = 'The music tab was blocked. Allow pop-ups for this page, or open this to-do list in Edge or Chrome.';
+      dock.hidden = false;
+      return;
+    }
+    msg.textContent = AUDIO.syncStream ? '' : 'Tip: press SYNC and share that YouTube tab (tick "Share tab audio") to make the bars follow the music.';
+    P.win = w; P.openedAt = Date.now(); P.external = false; setPlaying(true);
+    clearInterval(P.watch);
+    P.watch = setInterval(() => {
+      let closed = true;
+      try { closed = !P.win || P.win.closed; } catch(e){ closed = false; }
+      if (!closed) return;
+      clearInterval(P.watch);
+      if (Date.now() - P.openedAt < 4000){ P.external = true; P.win = null; }   // handed to another browser we can't see
+      else { P.win = null; if (!isFile(currentTrack())) setPlaying(false); }
+    }, 1000);
+  }
+  function stopYouTube(showNote){
+    let closedIt = false;
+    try { if (P.win && !P.win.closed){ P.win.close(); closedIt = true; } } catch(e){}
+    clearInterval(P.watch); P.win = null;
+    if (showNote && P.external && !closedIt){
+      msg.textContent = 'Stopped here. If the music is still playing, close or pause its tab in your browser.';
+      dock.hidden = false;
+    }
+    P.external = false;
+  }
+
+  // ----- local files in the page -----
+  async function playFile(t){
+    const blob = await getBlob(t);
+    if (!blob){ msg.textContent = `"${t.title}" isn't stored on this computer any more. Remove it and add the file again.`; dock.hidden = false; setPlaying(false); return; }
+    hookAudioEl();
+    if (P.objUrl) URL.revokeObjectURL(P.objUrl);
+    P.objUrl = URL.createObjectURL(blob);
+    audioEl.src = P.objUrl;
+    P.loadedFile = t.id;
+    try { await audioEl.play(); msg.textContent = ''; }
+    catch(e){ msg.textContent = 'Press ▶ to start playback.'; setPlaying(false); }
+  }
+  audioEl.addEventListener('playing', () => { if (isFile(currentTrack())) setPlaying(true); });
+  audioEl.addEventListener('pause', () => { if (isFile(currentTrack()) && !audioEl.ended) setPlaying(false); });
+  audioEl.addEventListener('ended', () => { if (state.tracks.length > 1) step(1, true); else setPlaying(false); });
+
+  function playTrack(t){
+    if (!t) return;
+    state.currentTrack = t.id; save(); renderPlayer();
+    if (isFile(t)){ stopYouTube(false); playFile(t); }
+    else { if (!audioEl.paused) audioEl.pause(); openYouTube(t); }
+    setPlaying(isFile(t) ? !audioEl.paused : P.playing);
+  }
+  function step(dir, forcePlay){
+    if (!state.tracks.length) return;
+    const i = Math.max(0, state.tracks.findIndex(t => t.id === (currentTrack() || {}).id));
+    const next = state.tracks[(i + dir + state.tracks.length) % state.tracks.length];
+    if (P.playing || forcePlay) playTrack(next);
+    else { state.currentTrack = next.id; save(); renderPlayer(); setPlaying(false); }
+  }
+
+  async function addFiles(list){
+    const files = [...list].filter(f => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i.test(f.name));
+    if (!files.length){ msg.textContent = 'No audio files were chosen.'; return; }
+    let sessionOnly = false;
+    for (const f of files){
+      const id = uid();
+      memFiles.set(id, f);
+      try { await idbPut(id, f); } catch(e){ sessionOnly = true; }
+      state.tracks.push({ id: uid(), type: 'file', fileId: id, title: f.name.replace(/\.[^.]+$/, '') });
+      if (!state.currentTrack) state.currentTrack = state.tracks[state.tracks.length - 1].id;
+    }
+    save(); renderPlayer();
+    msg.textContent = sessionOnly
+      ? `Added ${files.length} file(s). This view can't store files, so you'll need to add them again next time.`
+      : `Added ${files.length} file(s). They're kept on this computer for next time.`;
+  }
+  function addTrack(){
+    const inp = $('trackUrl');
+    const vid = parseYouTube(inp.value);
+    if (!vid){ msg.textContent = 'That doesn\'t look like a YouTube video link.'; return; }
+    const t = { id: uid(), type: 'yt', videoId: vid, title: `Track ${state.tracks.length + 1} (${vid})` };
+    state.tracks.push(t);
+    inp.value = ''; msg.textContent = 'Added. Use EDIT to give it a name.';
+    if (!state.currentTrack) state.currentTrack = t.id;
+    save(); renderPlayer();
+  }
+
+  // ----- Sync: listen to a shared tab's audio -----
+  function updateSync(){
+    const on = !!AUDIO.syncStream;
+    $('pSync').classList.toggle('live', on);
+    $('pSync').textContent = on ? 'SYNC ●' : 'SYNC';
+    $('pSync').title = on ? 'Bars are following the shared tab — click to stop sharing' : 'Make the bars follow a YouTube tab\'s sound';
+  }
+  async function startSync(){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
+      msg.textContent = 'Sync isn\'t available here. Open this to-do list file in Edge or Chrome to use it.'; dock.hidden = false; return;
+    }
+    const c = ensureCtx();
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true, preferCurrentTab: false, selfBrowserSurface: 'exclude', systemAudio: 'include', surfaceSwitching: 'include' });
+      const at = stream.getAudioTracks();
+      if (!at.length){
+        stream.getTracks().forEach(x => x.stop());
+        msg.textContent = 'No sound was shared. Press SYNC again, choose the YouTube tab, and tick "Share tab audio".'; dock.hidden = false; return;
+      }
+      AUDIO.syncStream = stream;
+      AUDIO.syncSource = c.createMediaStreamSource(new MediaStream(at));
+      AUDIO.syncSource.connect(AUDIO.analyser);   // analysed only, not played again (no echo)
+      stream.getTracks().forEach(x => x.addEventListener('ended', stopSync));
+      msg.textContent = 'Synced: the bars now follow the shared tab\'s sound.';
+      updateSync();
+    } catch(e){
+      msg.textContent = 'Sharing was cancelled or isn\'t allowed here. If you\'re in the Claude app, open the .html file in Edge to use Sync.'; dock.hidden = false;
+    }
+  }
+  function stopSync(){
+    if (AUDIO.syncSource){ try { AUDIO.syncSource.disconnect(); } catch(_){} }
+    if (AUDIO.syncStream) AUDIO.syncStream.getTracks().forEach(x => x.stop());
+    AUDIO.syncStream = null; AUDIO.syncSource = null;
+    updateSync();
+  }
+
+  // ----- controls -----
+  $('trackAdd').onclick = addTrack;
+  $('trackUrl').onkeydown = e => { if (e.key === 'Enter') addTrack(); };
+  $('fileAdd').onclick = () => { ensureCtx(); $('fileIn').click(); };
+  $('fileIn').onchange = () => { addFiles($('fileIn').files); $('fileIn').value = ''; };
+  $('pPlay').onclick = () => {
+    ensureCtx();
+    const t = currentTrack();
+    if (!t){ dock.hidden = false; $('trackUrl').focus(); return; }
+    if (isFile(t)){
+      if (P.loadedFile === t.id && audioEl.getAttribute('src')){ if (audioEl.paused) audioEl.play().catch(() => {}); else audioEl.pause(); }
+      else playTrack(t);
+    } else {
+      if (P.playing){ stopYouTube(true); setPlaying(false); } else playTrack(t);
+    }
+  };
+  $('pNext').onclick = () => { ensureCtx(); step(1); };
+  $('pPrev').onclick = () => { ensureCtx(); step(-1); };
+  $('pSync').onclick = () => { if (AUDIO.syncStream) stopSync(); else startSync(); };
+  const toggleDock = () => { dock.hidden = !dock.hidden; if (!dock.hidden && !state.tracks.length) $('trackUrl').focus(); };
+  $('pList').onclick = toggleDock;
+  $('viz').onclick = toggleDock;
+  $('dockClose').onclick = () => { dock.hidden = true; };
+
+  // ----- visualizer -----
+  const bars = [...document.querySelectorAll('#viz span')];
+  const lv = bars.map(() => 2);
+  // log-spaced frequency bands across the analyser's bins
+  const BANDS = bars.map((_, i) => [Math.floor(Math.pow(80, i / bars.length)), Math.max(Math.floor(Math.pow(80, (i + 1) / bars.length)), Math.floor(Math.pow(80, i / bars.length)) + 1)]);
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tick = 0;
+  function animate(){
+    tick++;
+    const fileLive = P.loadedFile && !audioEl.paused;
+    const real = AUDIO.analyser && (AUDIO.syncStream || fileLive);
+    if (real) AUDIO.analyser.getByteFrequencyData(AUDIO.data);
+    playerEl.classList.toggle('synced', !!real);
+    bars.forEach((b, i) => {
+      let target = 2;
+      if (real){
+        const [lo, hi] = BANDS[i];
+        let sum = 0; for (let k = lo; k < hi; k++) sum += AUDIO.data[k] || 0;
+        const v = sum / (hi - lo) / 255;
+        target = 2 + Math.pow(v, 1.3) * 17;
+      } else if (P.playing){
+        const base = 6 + 7 * Math.sin(tick * 0.2 + i * 0.7) + 5 * Math.sin(tick * 0.5 + i * 1.9);
+        target = reduceMotion ? 8 : Math.max(2, Math.min(18, base + Math.random() * 6));
+      }
+      lv[i] += (target - lv[i]) * (real ? 0.6 : 0.35);
+      b.style.height = lv[i].toFixed(1) + 'px';
+    });
+  }
+  // a timer (not requestAnimationFrame) keeps the bars moving while another window has focus
+  setInterval(animate, 50);
+  renderPlayer();
+
+  // ---------- cloud sync (Firebase) ----------
+  // Paste the firebaseConfig object from the Firebase console here. Leave null to turn sync off.
+  const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyADoideuA3pJwHef_9_SwAqTkFABNsOPss',
+    authDomain: 'weekly-todo-e51ee.firebaseapp.com',
+    projectId: 'weekly-todo-e51ee',
+    storageBucket: 'weekly-todo-e51ee.firebasestorage.app',
+    messagingSenderId: '452414690728',
+    appId: '1:452414690728:web:25a51a93dd7e766f58f99d'
+  };
+  const FB_VER = '10.12.2';
+  const CLIENT_ID = uid();
+  const SYNC_FLAG = 'weekly-todo-synced-uid';
+  const S = { fb: null, auth: null, db: null, user: null, ref: null, unsub: null, timer: null, applying: false, pending: null, ready: false, lastOk: null };
+  const syncBtn = $('syncBtn'), syncNote = $('syncNote'), modal = $('syncModal');
+
+  // What goes to the cloud: everything except local music files (those stay on each device).
+  const syncable = st => Object.assign({}, st, { tracks: (st.tracks || []).filter(t => !isFile(t)), currentTrack: undefined });
+  function mergeIn(remote, local){
+    // Used the first time a device syncs, so nothing on either side is lost.
+    const out = JSON.parse(JSON.stringify(remote));
+    out.projects = out.projects || []; out.tasks = out.tasks || []; out.tracks = out.tracks || [];
+    const ids = new Set(out.projects.map(p => p.id));
+    const byName = new Map(out.projects.map(p => [p.name.trim().toLowerCase(), p.id]));
+    const map = {};
+    (local.projects || []).forEach(p => {
+      if (ids.has(p.id)) return;
+      const hit = byName.get(p.name.trim().toLowerCase());
+      if (hit){ map[p.id] = hit; return; }
+      out.projects.push(p); ids.add(p.id); byName.set(p.name.trim().toLowerCase(), p.id);
+    });
+    const tids = new Set(out.tasks.map(t => t.id));
+    (local.tasks || []).forEach(t => { if (!tids.has(t.id)) out.tasks.push(Object.assign({}, t, { projectId: map[t.projectId] || t.projectId })); });
+    const vids = new Set(out.tracks.map(t => t.videoId));
+    (local.tracks || []).forEach(t => { if (!isFile(t) && !vids.has(t.videoId)) out.tracks.push(t); });
+    return out;
+  }
+  function withLocalFiles(remote){
+    const out = Object.assign({}, remote);
+    out.tracks = (remote.tracks || []).concat((state.tracks || []).filter(isFile));
+    out.currentTrack = state.currentTrack;
+    return out;
+  }
+  function setSyncStatus(text, cls){
+    syncNote.textContent = text;
+    syncBtn.classList.toggle('on', cls === 'ok');
+    syncBtn.classList.toggle('err', cls === 'err');
+    syncBtn.textContent = S.user ? (cls === 'err' ? '☁ Sync error' : '☁ Synced') : '☁ Sign in to sync';
+    const st = $('syncState'); if (st) st.textContent = text;
+  }
+  const busy = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type === 'text')) && !modal.contains(a); };
+  function applyRemote(data){
+    if (busy()){ S.pending = data; return; }   // don't wipe out what's being typed; apply when they're done
+    S.pending = null;
+    S.applying = true;
+    state = withLocalFiles(data);
+    if (!Array.isArray(state.tracks)) state.tracks = [];
+    save(); render(); renderPlayer(); setPlaying(P.playing);
+    S.applying = false;
+    setSyncStatus(`Synced ✓ ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`, 'ok');
+  }
+  document.addEventListener('focusout', () => setTimeout(() => { if (S.pending && !busy()) applyRemote(S.pending); }, 50));
+  function push(){
+    if (!S.user || S.applying || !S.ready) return;
+    clearTimeout(S.timer);
+    setSyncStatus('Saving…', 'ok');
+    S.timer = setTimeout(async () => {
+      try {
+        await S.fb.setDoc(S.ref, { data: JSON.stringify(syncable(state)), updatedAt: S.fb.serverTimestamp(), client: CLIENT_ID, v: 1 });
+        setSyncStatus(`Synced ✓ ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`, 'ok');
+      } catch(e){ setSyncStatus('Sync error: ' + (e.code || e.message || e), 'err'); }
+    }, 700);
+  }
+  onSaved = push;
+
+  async function loadFirebase(){
+    if (S.fb) return S.fb;
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [app, auth, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+    S.fb = Object.assign({}, app, auth, fs);
+    const a = S.fb.initializeApp(FIREBASE_CONFIG);
+    S.auth = S.fb.getAuth(a);
+    S.db = S.fb.getFirestore(a);
+    return S.fb;
+  }
+  async function startSession(user){
+    S.user = user; S.ready = false;
+    $('syncWho').textContent = user.email || user.displayName || 'Signed in';
+    modal.classList.add('signed');
+    setSyncStatus('Connecting…', 'ok');
+    S.ref = S.fb.doc(S.db, 'users', user.uid);
+    try {
+      const snap = await S.fb.getDoc(S.ref);
+      let firstTime = false; try { firstTime = localStorage.getItem(SYNC_FLAG) !== user.uid; } catch(_){ firstTime = true; }
+      if (snap.exists()){
+        const remote = JSON.parse(snap.data().data || '{}');
+        const merged = firstTime ? mergeIn(remote, syncable(state)) : remote;
+        applyRemote(merged);
+        S.ready = true;
+        if (firstTime) push();
+      } else {
+        S.ready = true; push();
+      }
+      try { localStorage.setItem(SYNC_FLAG, user.uid); } catch(_){}
+      if (S.unsub) S.unsub();
+      S.unsub = S.fb.onSnapshot(S.ref, s => {
+        if (!s.exists() || s.metadata.hasPendingWrites) return;
+        const d = s.data();
+        if (d.client === CLIENT_ID) return;
+        try { applyRemote(JSON.parse(d.data)); } catch(_){}
+      }, e => setSyncStatus('Sync error: ' + (e.code || e.message), 'err'));
+    } catch(e){
+      setSyncStatus('Sync error: ' + (e.code || e.message || e), 'err');
+    }
+  }
+  function endSession(){
+    if (S.unsub) S.unsub(); S.unsub = null;
+    S.user = null; S.ready = false; S.ref = null;
+    modal.classList.remove('signed');
+    setSyncStatus('Not signed in — this device only.', '');
+  }
+  async function initSync(){
+    if (!FIREBASE_CONFIG){ syncBtn.hidden = true; syncNote.textContent = ''; return; }
+    setSyncStatus('Not signed in — this device only.', '');
+    try {
+      await loadFirebase();
+      S.fb.onAuthStateChanged(S.auth, u => { if (u) startSession(u); else endSession(); });
+      S.fb.getRedirectResult(S.auth).catch(e => showAuthError(e));
+    } catch(e){
+      setSyncStatus('Sync isn\'t available in this view. Open the online version to sync.', 'err');
+    }
+  }
+  function showAuthError(e){
+    const code = (e && e.code) || '';
+    const nice = {
+      'auth/invalid-credential': 'Wrong email or password.',
+      'auth/wrong-password': 'Wrong email or password.',
+      'auth/user-not-found': 'No account with that email — use Create account.',
+      'auth/email-already-in-use': 'That email already has an account — use Sign in.',
+      'auth/weak-password': 'Use at least 6 characters for the password.',
+      'auth/invalid-email': 'That email address doesn\'t look right.',
+      'auth/unauthorized-domain': 'This web address isn\'t approved in Firebase yet (Authentication → Settings → Authorized domains).',
+      'auth/popup-closed-by-user': 'Sign-in window was closed.',
+      'auth/network-request-failed': 'No connection. Try again when you\'re online.'
+    }[code];
+    $('authMsg').textContent = nice || (e && e.message) || 'Sign-in failed.';
+  }
+  async function googleSignIn(){
+    $('authMsg').textContent = '';
+    try { await loadFirebase(); } catch(e){ $('authMsg').textContent = 'Sync isn\'t available in this view.'; return; }
+    const prov = new S.fb.GoogleAuthProvider();
+    try { await S.fb.signInWithPopup(S.auth, prov); }
+    catch(e){
+      if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)){
+        try { await S.fb.signInWithRedirect(S.auth, prov); } catch(e2){ showAuthError(e2); }
+      } else showAuthError(e);
+    }
+  }
+  async function emailAuth(kind){
+    $('authMsg').textContent = '';
+    const em = $('authEmail').value.trim(), pw = $('authPass').value;
+    if (!em || (kind !== 'reset' && !pw)){ $('authMsg').textContent = 'Enter your email' + (kind === 'reset' ? '.' : ' and password.'); return; }
+    try { await loadFirebase(); } catch(e){ $('authMsg').textContent = 'Sync isn\'t available in this view.'; return; }
+    try {
+      if (kind === 'in') await S.fb.signInWithEmailAndPassword(S.auth, em, pw);
+      else if (kind === 'new') await S.fb.createUserWithEmailAndPassword(S.auth, em, pw);
+      else { await S.fb.sendPasswordResetEmail(S.auth, em); $('authMsg').textContent = 'Password reset email sent.'; }
+      $('authPass').value = '';
+    } catch(e){ showAuthError(e); }
+  }
+  syncBtn.onclick = () => { modal.hidden = false; };
+  $('syncClose').onclick = () => { modal.hidden = true; };
+  modal.addEventListener('click', e => { if (e.target === modal) modal.hidden = true; });
+  $('authGoogle').onclick = googleSignIn;
+  $('authIn').onclick = () => emailAuth('in');
+  $('authNew').onclick = () => emailAuth('new');
+  $('authReset').onclick = () => emailAuth('reset');
+  $('authPass').onkeydown = e => { if (e.key === 'Enter') emailAuth('in'); };
+  $('authOut').onclick = async () => { try { await S.fb.signOut(S.auth); } catch(_){} modal.hidden = true; };
+  $('syncNow').onclick = () => push();
+  initSync();
+
+  // ---------- installable web app (offline support) ----------
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+
+  // ---------- themes: light / dark / terminal ----------
+  const THEME_KEY = 'weekly-todo-theme';
+  const themeBtns = document.querySelectorAll('#themes button');
+  const systemDark = () => window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  let theme = null;
+  try { theme = localStorage.getItem(THEME_KEY); } catch(e){}
+  function applyTheme(){
+    const current = theme || (systemDark() ? 'dark' : 'light');
+    document.documentElement.dataset.theme = current;
+    themeBtns.forEach(b => b.classList.toggle('on', b.dataset.theme === current));
+  }
+  themeBtns.forEach(b => b.onclick = () => {
+    theme = b.dataset.theme;
+    try { localStorage.setItem(THEME_KEY, theme); } catch(e){}
+    applyTheme();
+  });
+  applyTheme();
+
+  save(); render();
+})();
+</script>
+</body>
+</html>
