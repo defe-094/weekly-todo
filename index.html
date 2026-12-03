@@ -643,6 +643,31 @@
   :root[data-theme="redday"] .viz span{background:#ff5b6e}
   :root[data-theme="redday"] .hchart .hbar{fill:#c8102e}
   :root[data-theme="redday"] .themesel select{background:#0c0909;color:#fbf3f1}
+
+  /* ---- v1.29: snooze, weekly review, hide done, fold ---- */
+  .row.later .txt{opacity:.6}
+  .stag{border-style:dashed !important}
+  .snoozebar{padding:2px 10px 0}
+  .snoozebar > button{font-size:11px;padding:2px 4px;text-transform:none;letter-spacing:.02em}
+  .snoozelist{padding:2px 0 4px 6px}
+  .snoozelist li{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:2px 0}
+  .snoozelist .sztext{flex:1;min-width:0;overflow-wrap:anywhere}
+  .snoozelist .szdate{font-size:10px;flex:none;text-transform:uppercase;letter-spacing:.04em}
+  .snoozelist button{font-size:10px;padding:1px 6px}
+  .ts-item.starts .ts-why{border-style:dashed}
+  .ts-item.review .ts-why{background:var(--ink);color:var(--bg);font-weight:700}
+  .revrow .ts-dot{margin-right:2px}
+  .revrow.decided{opacity:.6}
+  .revacts{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:58%}
+  .revacts button{font-size:11px;padding:3px 7px}
+  .revacts input{font:inherit;font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:3px 6px;max-width:160px}
+  .revdone{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .filters .tog{font-size:11px;padding:4px 10px}
+  .filters .tog.on{background:var(--ink);color:var(--bg)}
+  .foldbtn{font-size:12px !important;padding:0 3px !important;margin-left:-4px;color:var(--muted)}
+  .proj.folded > ul, .proj.folded > .add, .proj.folded > .minibar, .proj.folded > .snoozebar{display:none}
+  .proj.folded .proj-head{border-bottom:0}
+  @media (max-width:760px){ .revrow{flex-wrap:wrap} .revacts{max-width:none;width:100%;justify-content:flex-start} }
   .hint{color:var(--muted);font-size:11px;margin:0 0 14px}
   .dot{width:9px;height:9px;background:var(--c);flex:none;outline:1px solid var(--line)}
 </style>
@@ -650,7 +675,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.28</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.29</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -660,6 +685,7 @@
         <span class="ht">Drag ⠿ to move a task · drag a project header to reorder</span>
         <span class="ht">FLIP a card for project notes + weekly summary</span>
         <span class="ht">EDIT or double-click to edit · Enter saves · Esc cancels · Ctrl+Z undoes</span>
+        <span class="ht">Press ? for keyboard shortcuts</span>
       </span>
     </h1>
     <div class="player" id="player">
@@ -704,6 +730,7 @@
       <input type="text" id="search" placeholder="Search" autocomplete="off" aria-label="Search">
     </label>
     <div class="chips" id="chips"><button data-f="all" class="on">All</button><button data-f="high">P4–P5</button><button data-f="waiting">Waiting</button><button data-f="notes">Has notes</button><button data-f="due">Has due date</button><button data-f="repeat">Repeating</button></div>
+    <button class="tog" id="hideDoneBtn" title="Hide crossed-off tasks (H)" aria-pressed="false">Hide done</button>
     <span class="fcount" id="fcount"></span>
   </div>
 
@@ -719,6 +746,7 @@
     <button id="undoBtn" title="Undo the last change (Ctrl+Z)" disabled>↶ Undo</button>
     <button id="trashBtn" title="Deleted tasks and projects, kept for 30 days">Trash</button>
     <button id="historyBtn" title="Completion history of past weeks">History</button>
+    <button id="reviewBtn" title="Go through unfinished tasks and wrap up the week (R)">Weekly review</button>
     <input type="file" id="importFile" accept="application/json" hidden>
     <button id="syncBtn">☁ Sign in to sync</button>
     <span id="saveNote"></span>
@@ -834,14 +862,27 @@
 
   // A task belongs to week W if it was created on/before W and is either still open or was completed on/after W.
   // That is what makes unfinished tasks roll forward automatically.
+  // A snoozed task (t.startOn) stays hidden until the week it starts in.
+  const startWeek = t => t.startOn ? key(mondayOf(parse(t.startOn))) : null;
+  const snoozedIn = (t, w) => !t.doneWeek && !!t.startOn && startWeek(t) > w;
   function tasksFor(projectId, w){
-    return state.tasks.filter(t => t.projectId === projectId && t.createdWeek <= w && (!t.doneWeek || t.doneWeek >= w));
+    return state.tasks.filter(t => t.projectId === projectId && t.createdWeek <= w && (!t.doneWeek || t.doneWeek >= w) && !snoozedIn(t, w));
   }
   const isDoneIn = (t, w) => t.doneWeek === w;
   // A subtask stays crossed off once done (it rolls forward with its parent task), but shows open in weeks before it was finished.
   const subDone = (s, w) => !!s.doneWeek && s.doneWeek <= w;
   const openSub = new Set(); // tasks whose "add subtask" box is open
   const flipped = new Set(); // projects currently showing their summary side
+  const showSnoozed = new Set(); // projects whose snoozed list is expanded
+  // per-device view settings: hide done tasks, folded projects
+  const HIDE_KEY = 'weekly-todo-hide-done', FOLD_KEY = 'weekly-todo-folded';
+  let hideDone = false; try { hideDone = localStorage.getItem(HIDE_KEY) === '1'; } catch(_){}
+  let folded = new Set(); try { folded = new Set(JSON.parse(localStorage.getItem(FOLD_KEY) || '[]')); } catch(_){}
+  function setHideDone(on){
+    hideDone = on; try { localStorage.setItem(HIDE_KEY, on ? '1' : '0'); } catch(_){}
+    const b = document.getElementById('hideDoneBtn'); if (b){ b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    render();
+  }
   const openNotes = new Set(); // long notes that are expanded
   let noteEdit = null, waitEdit = null, detailEdit = null; // task whose note / waiting / details editor is open
   let dragTask = null; // task being dragged to another project
@@ -1076,6 +1117,7 @@
       card.innerHTML = `
         <div class="proj-head" draggable="true" title="Drag to reorder">
           ${p.pinned ? '<span class="pinmark" title="Pinned to the first column">📌</span>' : ''}<label class="swatch" title="Change project color"><input type="color" aria-label="Project color"></label>
+          <button class="ghost foldbtn" data-act="fold" title="${folded.has(p.id) ? 'Unfold project' : 'Fold project (show only the header)'}" aria-expanded="${!folded.has(p.id)}">${folded.has(p.id) ? '▸' : '▾'}</button>
           <span class="grip" aria-hidden="true">⠿</span>
           <h2 title="Double-click to rename"></h2>
           ${p.note && p.note.trim() ? '<span class="pnote-mark" title="This project has notes — FLIP to see them">✎</span>' : ''}<span class="count">${pd}/${list.length}</span>
@@ -1097,6 +1139,13 @@
       h2.textContent = p.name;
       const renameProj = () => inlineEdit(h2, p.name, v => { p.name = v; });
       h2.ondblclick = renameProj;
+      if (folded.has(p.id)) card.classList.add('folded');
+      card.querySelector('[data-act="fold"]').onclick = e => {
+        e.stopPropagation();
+        if (folded.has(p.id)) folded.delete(p.id); else folded.add(p.id);
+        try { localStorage.setItem(FOLD_KEY, JSON.stringify([...folded])); } catch(_){}
+        render();
+      };
       card.querySelector('[data-act="menu"]').onclick = e => { e.stopPropagation(); openProjMenu(p, e.currentTarget, renameProj); };
       const moveProj = dir => {
         const act = boardProjects().filter(x => !!x.pinned === !!p.pinned);
@@ -1148,10 +1197,14 @@
       }
 
       const ul = card.querySelector('ul');
-      const shown = filtering() ? list.filter(matches) : list;
+      let shown = filtering() ? list.filter(matches) : list;
+      const hiddenDone = hideDone ? shown.filter(t => isDoneIn(t, week)).length : 0;
+      if (hideDone) shown = shown.filter(t => !isDoneIn(t, week));
       matchCount += shown.length;
       if (!list.length){
         ul.innerHTML = '<div class="empty">No tasks yet for this week.</div>';
+      } else if (!shown.length && hiddenDone && !filtering()){
+        ul.innerHTML = `<div class="empty">All done ✓ (${hiddenDone} hidden)</div>`;
       } else if (!shown.length){
         ul.innerHTML = '<div class="empty">No matching tasks.</div>';
         card.classList.add('nomatch');
@@ -1196,6 +1249,12 @@
           dt.title = 'Click to change the due date';
           dt.onclick = e => { e.stopPropagation(); detailEdit = t.id; noteEdit = waitEdit = null; render(); };
           txt.appendChild(dt);
+        }
+        if (t.startOn && t.startOn > TODAY && !isDone){
+          const stg = document.createElement('span');
+          stg.className = 'rtag stag'; stg.textContent = '💤 starts ' + parse(t.startOn).toLocaleDateString(undefined, { weekday: 'short' });
+          stg.title = 'Snoozed until ' + shortDate(t.startOn);
+          txt.appendChild(stg); row.classList.add('later');
         }
         if (t.repeat){
           const rt = document.createElement('span');
@@ -1291,16 +1350,22 @@
           const de = document.createElement('div');
           de.className = 'waitedit detailedit'; de.dataset.tid = t.id;
           const opts = boardProjects().map(x => `<option value="${x.id}">${x.name.replace(/[<&"]/g, c => ({'<':'&lt;','&':'&amp;','"':'&quot;'}[c]))}</option>`).join('');
-          de.innerHTML = '<div class="waitrow"><label class="waitdate">Due <input type="date" class="d-due"></label>'
+          de.innerHTML = '<div class="waitrow"><label class="waitdate">Due <input type="date" class="d-due"></label><label class="waitdate" title="Hide this task until this date">Start on <input type="date" class="d-start"></label>'
             + '<label class="waitdate">Repeat <select class="d-rep"><option value="">No</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option></select></label>'
             + '<label class="waitdate">Project <select class="d-proj">' + opts + '</select></label></div>'
-            + '<div class="editbar"><button class="primary" data-a="save">Save</button><button data-a="cancel">Cancel</button>' + (t.due ? '<button class="ghost" data-a="nodue">Clear due date</button>' : '') + '</div>';
+            + '<div class="editbar"><button class="primary" data-a="save">Save</button><button data-a="cancel">Cancel</button>' + (t.due ? '<button class="ghost" data-a="nodue">Clear due date</button>' : '') + '<span class="edithint">Snooze:</span><button class="ghost" data-a="sz1">Tomorrow</button><button class="ghost" data-a="szmon">Next Monday</button><button class="ghost" data-a="sz2w">2 weeks</button></div>';
           de.querySelector('.d-due').value = t.due || '';
+          de.querySelector('.d-start').value = t.startOn || '';
+          const snoozeTo = d => { t.startOn = d; detailEdit = null; save(); render(); toast(`Snoozed until ${parse(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}`); };
+          de.querySelector('[data-a="sz1"]').onclick = () => snoozeTo(addDays(TODAY, 1));
+          de.querySelector('[data-a="szmon"]').onclick = () => snoozeTo(addWeeks(THIS_WEEK, 1));
+          de.querySelector('[data-a="sz2w"]').onclick = () => snoozeTo(addWeeks(THIS_WEEK, 2));
           de.querySelector('.d-rep').value = t.repeat || '';
           de.querySelector('.d-proj').value = t.projectId;
           de.querySelector('[data-a="save"]').onclick = () => {
             const d = de.querySelector('.d-due').value, r = de.querySelector('.d-rep').value, pid = de.querySelector('.d-proj').value;
             if (d) t.due = d; else delete t.due;
+            const st = de.querySelector('.d-start').value; if (st && st > TODAY) t.startOn = st; else delete t.startOn;
             if (r) t.repeat = r; else delete t.repeat;
             const moved = pid !== t.projectId; if (moved) t.projectId = pid;
             detailEdit = null; save(); render();
@@ -1416,6 +1481,27 @@
         dragId = null;
         save(); render();
       });
+      // ----- snoozed tasks (hidden until they start) -----
+      const sleeping = state.tasks.filter(t => t.projectId === p.id && t.createdWeek <= week && snoozedIn(t, week)).sort((a, b) => a.startOn.localeCompare(b.startOn));
+      if (sleeping.length && !card.classList.contains('flipped')){
+        const sb = document.createElement('div'); sb.className = 'snoozebar';
+        const open = showSnoozed.has(p.id);
+        sb.innerHTML = `<button class="ghost" data-a="sz">💤 ${sleeping.length} snoozed ${open ? '▴' : '▾'}</button>`;
+        sb.querySelector('[data-a="sz"]').onclick = () => { if (open) showSnoozed.delete(p.id); else showSnoozed.add(p.id); render(); };
+        if (open){
+          const ul2 = document.createElement('ul'); ul2.className = 'snoozelist';
+          sleeping.forEach(t => {
+            const li = document.createElement('li');
+            li.innerHTML = '<span class="sztext"></span><span class="szdate"></span><button class="ghost" title="Show it now">Wake</button>';
+            li.querySelector('.sztext').textContent = oneLine(t.text);
+            li.querySelector('.szdate').textContent = 'starts ' + shortDate(t.startOn);
+            li.querySelector('button').onclick = () => { delete t.startOn; save(); render(); toast('Back on the list'); };
+            ul2.appendChild(li);
+          });
+          sb.appendChild(ul2);
+        }
+        card.querySelector('.add').before(sb);
+      }
       grid.appendChild(card);
     });
 
@@ -1487,9 +1573,14 @@
         if (t.due && t.due < TODAY){ why = `OVERDUE · ${shortDate(t.due)}`; cls = 'over'; }
         else if (t.due === TODAY){ why = 'DUE TODAY'; cls = 'today'; }
         else if (isWaiting(t, THIS_WEEK) && followUpDue(t)){ why = 'FOLLOW UP' + (t.wait.on ? ' · ' + t.wait.on : ''); cls = 'follow'; }
-        if (why) items.push({ p, t, why, cls, sort: cls === 'over' ? 0 : cls === 'today' ? 1 : 2 });
+        else if (t.startOn === TODAY){ why = 'STARTS TODAY'; cls = 'starts'; }
+        if (why) items.push({ p, t, why, cls, sort: cls === 'over' ? 0 : cls === 'today' ? 1 : cls === 'follow' ? 2 : 3 });
       });
     });
+    // end of the week (Fri–Sun): suggest the weekly review until it's done
+    const dow = parse(TODAY).getDay();
+    const reviewDue = (dow === 5 || dow === 6 || dow === 0) && !(state.reviewed && state.reviewed[THIS_WEEK]);
+    if (reviewDue) items.push({ review: true, why: 'WEEKLY REVIEW', cls: 'review', sort: -1 });
     if (!items.length){ box.hidden = true; box.innerHTML = ''; return; }
     items.sort((a, b) => a.sort - b.sort || (b.t.priority || 0) - (a.t.priority || 0));
     const d = parse(TODAY);
@@ -1497,6 +1588,14 @@
     box.innerHTML = `<div class="ts-head">Today · ${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} <span>${items.length} to look at</span></div><div class="ts-items"></div>`;
     const wrap = box.querySelector('.ts-items');
     items.forEach(it => {
+      if (it.review){
+        const rb = document.createElement('button');
+        rb.className = 'ts-item review';
+        rb.innerHTML = '<span class="ts-text">Wrap up the week</span><span class="ts-why">WEEKLY REVIEW</span>';
+        rb.title = 'Go through unfinished tasks and decide what happens to each';
+        rb.onclick = showReview;
+        wrap.appendChild(rb); return;
+      }
       const b = document.createElement('button');
       b.className = 'ts-item ' + it.cls;
       b.style.setProperty('--c', it.p.color);
@@ -1592,6 +1691,67 @@
       acts.querySelector('[data-a="reopen"]').onclick = () => { delete p.completed; save(); render(); document.getElementById('panelModal').hidden = true; toast(`"${p.name}" is back on the board`); };
       acts.querySelector('[data-a="copy"]').onclick = e => copyText(lines.join('\n').trim(), e.currentTarget);
       acts.querySelector('[data-a="trash"]').onclick = () => { document.getElementById('panelModal').hidden = true; trashProject(p); };
+    });
+  }
+
+  // ---------- Weekly review: decide what happens to each unfinished task ----------
+  function showReview(){
+    const decided = {};
+    const w = week;
+    // fixed list taken once, so snoozed/dropped tasks stay visible with their decision
+    const list = [];
+    boardProjects().forEach(p => tasksFor(p.id, w).forEach(t => { if (!isDoneIn(t, w)) list.push({ p, t }); }));
+    openPanel(`Weekly review · week of ${weekLabel(w)}`, body => {
+      const doneCount = boardProjects().reduce((n, p) => n + tasksFor(p.id, w).filter(t => isDoneIn(t, w) && decided[t.id] !== 'done').length, 0);
+      const left = list.filter(x => !decided[x.t.id]).length;
+      const intro = document.createElement('p'); intro.className = 'mtext';
+      intro.textContent = list.length
+        ? `You finished ${doneCount} task${doneCount === 1 ? '' : 's'} this week. For each unfinished one, pick what happens next — ${left} left to decide.`
+        : `Nothing unfinished — you finished ${doneCount} task${doneCount === 1 ? '' : 's'} this week. 🎉`;
+      body.appendChild(intro);
+      const wrapL = document.createElement('div'); wrapL.className = 'plist';
+      list.forEach(({ p, t }) => {
+        const row = document.createElement('div'); row.className = 'prow revrow' + (decided[t.id] ? ' decided' : '');
+        row.style.setProperty('--c', p.color);
+        row.innerHTML = '<span class="ts-dot"></span><div class="pmain"><div class="ptext"></div><div class="psub"></div></div><div class="revacts"></div>';
+        row.querySelector('.ptext').textContent = oneLine(t.text);
+        row.querySelector('.psub').textContent = p.name + (t.wait ? ' · ' + waitText(t) : '') + (t.due ? ' · due ' + shortDate(t.due) : '') + (t.priority ? ' · P' + t.priority : '');
+        const acts = row.querySelector('.revacts');
+        if (decided[t.id]){
+          acts.innerHTML = '<span class="revdone"></span>'; acts.firstChild.textContent = '✓ ' + decided[t.id];
+        } else {
+          const btn = (label, title, fn) => { const b = document.createElement('button'); b.textContent = label; b.title = title; b.onclick = fn; acts.appendChild(b); };
+          const mark = label => { decided[t.id] = label; panelRefresh(); };
+          btn('Roll over', 'Keep it for next week', () => mark('rolls over'));
+          btn('Done', 'It got done', () => { setDone(t, true); mark('done'); });
+          btn('Snooze', 'Hide it until a later date', () => {
+            acts.innerHTML = '<input type="date" class="revdate"><button class="primary">OK</button>';
+            const di = acts.querySelector('input'); di.value = addWeeks(THIS_WEEK, 1); di.min = addDays(TODAY, 1);
+            acts.querySelector('button').onclick = () => { if (!di.value) return; t.startOn = di.value; save(); render(); mark('snoozed until ' + shortDate(di.value)); };
+          });
+          btn('Wait', 'Waiting on someone or something', () => {
+            acts.innerHTML = '<input type="text" class="revwait" placeholder="Waiting on…"><button class="primary">OK</button>';
+            const wi = acts.querySelector('input'); wi.focus();
+            const ok = () => { t.wait = { on: wi.value.trim(), until: '', since: TODAY }; save(); render(); mark(wi.value.trim() ? 'waiting on ' + wi.value.trim() : 'waiting'); };
+            acts.querySelector('button').onclick = ok; wi.onkeydown = e => { if (e.key === 'Enter') ok(); };
+          });
+          btn('Drop', 'Not doing it — move to Trash', () => { trashTask(t); mark('dropped (in Trash)'); });
+        }
+        wrapL.appendChild(row);
+      });
+      body.appendChild(wrapL);
+      const end = document.createElement('div'); end.className = 'mrow'; end.style.marginTop = '10px';
+      end.innerHTML = '<button class="primary" data-a="copy">Copy all summaries</button><button data-a="finish">Finish review</button>';
+      end.querySelector('[data-a="copy"]').onclick = e => {
+        const text = boardProjects().map(p => summaryText(p, w)).join('\n\n----------------------------------------\n\n');
+        copyText(text, e.currentTarget);
+      };
+      end.querySelector('[data-a="finish"]').onclick = () => {
+        state.reviewed = state.reviewed || {}; state.reviewed[w] = TODAY;
+        const ks = Object.keys(state.reviewed).sort(); while (ks.length > 12) delete state.reviewed[ks.shift()];
+        save(); render(); document.getElementById('panelModal').hidden = true; toast('Week wrapped up ✓');
+      };
+      body.appendChild(end);
     });
   }
 
@@ -1732,6 +1892,7 @@
   document.getElementById('toastX').onclick = () => { document.getElementById('toast').hidden = true; };
   document.getElementById('trashBtn').onclick = showTrash;
   document.getElementById('historyBtn').onclick = showHistory;
+  document.getElementById('reviewBtn').onclick = showReview;
   const panelModal = document.getElementById('panelModal');
   document.getElementById('panelClose').onclick = () => { panelModal.hidden = true; };
   panelModal.addEventListener('click', e => { if (e.target === panelModal) panelModal.hidden = true; });
@@ -1739,6 +1900,32 @@
     const a = document.activeElement, typing = a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /^(text|password|date|email)$/.test(a.type)));
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !typing){ e.preventDefault(); undo(); }
     if (e.key === 'Escape' && !panelModal.hidden) panelModal.hidden = true;
+  });
+
+  // hide done toggle
+  document.getElementById('hideDoneBtn').onclick = () => setHideDone(!hideDone);
+  document.getElementById('hideDoneBtn').classList.toggle('on', hideDone);
+
+  // ---------- keyboard shortcuts ----------
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const a = document.activeElement;
+    const typing = a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.type !== 'checkbox'));
+    if (typing) return;
+    if (!document.getElementById('panelModal').hidden || !document.getElementById('syncModal').hidden) return;
+    const focusAdd = i => { const c = document.querySelectorAll('#grid section.proj:not(.flipped):not(.folded)')[i]; const inp = c && c.querySelector('.add input'); if (inp){ e.preventDefault(); inp.focus(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
+    switch (e.key){
+      case 'n': focusAdd(0); break;
+      case 'N': e.preventDefault(); document.getElementById('newProj').focus(); break;
+      case '/': e.preventDefault(); document.getElementById('search').focus(); break;
+      case 't': week = THIS_WEEK; render(); break;
+      case 'ArrowLeft': week = addWeeks(week, -1); render(); break;
+      case 'ArrowRight': week = addWeeks(week, 1); render(); break;
+      case 'h': setHideDone(!hideDone); break;
+      case 'r': showReview(); break;
+      case '?': showHelp(); break;
+      default: if (/^[1-9]$/.test(e.key)) focusAdd(+e.key - 1);
+    }
   });
 
   // search + filter chips
@@ -2271,13 +2458,15 @@
           'Unfinished tasks roll into next week automatically — a <b>rolled over</b> tag shows how many weeks.',
           '<b>‹ ›</b> move between weeks; <b>This week</b> jumps back.',
           'The numbers at the top count what\'s done, still open, waiting and rolled over. The bar and percentage show how much of the week is done.',
-          'The <b>Today</b> box appears when something needs attention: overdue tasks, tasks due today, and follow-ups that are due. Click one to jump to it.'
+          'The <b>Today</b> box appears when something needs attention: overdue tasks, tasks due today, follow-ups that are due, and snoozed tasks that start today. Click one to jump to it.',
+          '<b>Weekly review</b> (bottom of the page, or the Today box from Friday) walks through every unfinished task: roll it over, mark it done, snooze it, mark it waiting, or drop it — then copy all summaries for your manager.'
         ]) +
         sec('Tasks', [
           'Type in a project\'s <b>Add a task…</b> box and press Enter. Tick the box when it\'s done.',
           '<b>P–</b> sets priority 1–5: click to raise, right-click (or press and hold on a phone) to lower. Higher priorities sort to the top.',
           '<b>+SUB</b> adds subtasks · <b>NOTE</b> adds a reminder (not a to-do) · <b>WAIT</b> parks a task you can\'t finish yet, with an optional follow-up date.',
           '<b>⋯</b> on a task sets a due date, makes it repeat (weekly, every 2 weeks, monthly) or moves it to another project. Ticking off a repeating task adds the next one.',
+          '<b>Snooze</b> (in ⋯: Tomorrow, Next Monday, 2 weeks, or a Start on date) hides a task until it can be started. Each project shows <b>💤 n snoozed</b> — open it to see them or <b>Wake</b> one early.',
           'Drag a task\'s <b>⠿</b> handle (left edge, on hover) onto another project to move it.',
           '<b>EDIT</b> or double-click to edit · Enter saves · Shift+Enter adds a line · Esc cancels.',
           '<b>DEL</b> sends a task to <b>Trash</b> (kept 30 days). <b>↶ Undo</b> or Ctrl+Z reverses any change.'
@@ -2286,12 +2475,14 @@
           'Add one with the box at the top. Click the colored square to change its color.',
           '<b>⋯</b> on a project opens: <b>Rename</b> (or double-click the name), <b>📌 Pin to first column</b>, <b>✓ Mark project complete</b>, and <b>× Remove from board</b>.',
           'A pinned project always stays first. Drag other projects by their header to reorder them (↑ ↓ on touch screens).',
+          '<b>▾</b> at the left of a project header folds it down to just the header; <b>▸</b> opens it again (remembered on this device).',
           'Completed projects leave the board and are listed under <b>Completed projects</b> at the bottom — <b>Open</b> shows their full history, with Reopen, Copy history and Delete to Trash.',
           'Removed projects are listed under <b>Removed projects</b>, where you can restore them or delete them to Trash.',
           '<b>FLIP</b> turns a card over: project notes, plus a copy-ready weekly summary with format options (bullets, numbered, plain; include in-progress, waiting, notes, subtasks). <b>Copy all summaries</b> at the bottom copies every project.'
         ]) +
         sec('Finding things', [
           '<b>Search</b> matches task text, notes, subtasks and waiting reasons. The filter buttons narrow to P4–P5, waiting, notes, due dates or repeating tasks.',
+          '<b>Hide done</b> tucks away crossed-off tasks (they still count in the totals).',
           '<b>History</b> shows your completion % for past weeks and how long tasks have been waiting.',
           '<b>Trash</b> holds deleted tasks and projects for 30 days.'
         ]) +
@@ -2307,6 +2498,12 @@
         sec('Music', [
           '<b>♪ List</b> opens the playlist: paste YouTube links (they play in a browser tab) or add your own music files (they play right here).',
           'The bars follow the music for your own files. For YouTube, press <b>SYNC</b> and share that tab with “Share tab audio” ticked (Edge/Chrome on a computer).'
+        ]) +
+        sec('Keyboard shortcuts', [
+          '<b>N</b> new task (first project) · <b>1–9</b> new task in that project · <b>Shift+N</b> new project',
+          '<b>/</b> search · <b>H</b> hide/show done · <b>R</b> weekly review · <b>?</b> this guide',
+          '<b>T</b> this week · <b>← →</b> previous / next week · <b>Ctrl+Z</b> undo · <b>Esc</b> close or cancel',
+          'Shortcuts work when you\'re not typing in a box.'
         ]) +
         '<p class="mtext" style="margin-top:10px">This guide is for ' + document.getElementById('appVer').textContent + '.</p>';
     });
