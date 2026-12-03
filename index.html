@@ -196,6 +196,37 @@
   ul.subs .row::before{content:"└";color:var(--muted);flex:none;margin-right:-2px}
   ul.subs .row input[type=checkbox]{width:12px;height:12px;margin-top:2px}
   ul.subs .row input[type=checkbox]:checked::after{width:4px;height:4px}
+  /* ---- notes (information, not to-dos) ---- */
+  .note{display:flex;gap:6px;padding:0 10px 5px 56px;font-size:12px;color:var(--muted);font-style:italic;line-height:1.45;white-space:pre-wrap;word-break:break-word;cursor:default}
+  .note.long{cursor:pointer}
+  .note .nmark{font-style:normal;flex:none;opacity:.8}
+  .note .ntext{flex:1;min-width:0}
+  .note.folded .ntext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .note.folded .ntext::after{content:""}
+  .note.long .nmark::after{content:"";}
+  .noteedit, .waitedit{padding:2px 10px 8px 56px;display:flex;flex-direction:column;gap:5px}
+  .notebox{width:100%;font:inherit;font-size:12px;line-height:1.45;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:5px 7px;resize:none;overflow:hidden;outline:none}
+  .editbar{display:flex;gap:0;align-items:center;flex-wrap:wrap}
+  .editbar button{font-size:11px;padding:3px 8px}
+  .editbar button + button{border-left:0}
+  .editbar button.ghost{border:1px solid transparent}
+  .edithint{font-size:10px;color:var(--muted);margin-left:8px;letter-spacing:.04em}
+  /* ---- waiting ---- */
+  .row.waiting .txt{opacity:.62}
+  .row.waiting .pri{opacity:.6}
+  .wtag{display:inline-block;font-size:10px;padding:0 5px;margin-left:8px;border:1px dashed var(--ink);color:var(--ink);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;vertical-align:1px;cursor:pointer;font-weight:400;font-style:normal}
+  .row.waiting .txt .wtag{opacity:1}
+  .wtag.due{border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800}
+  .row.waiting:has(.wtag.due) .txt{opacity:1}
+  .waitrow{display:flex;gap:0;flex-wrap:wrap}
+  .waitrow .waiton{flex:1;min-width:140px;font-size:12px;padding:4px 7px}
+  .waitdate{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);border:1px solid var(--line);border-left:0;padding:0 6px;background:var(--bg);text-transform:uppercase;letter-spacing:.04em}
+  .waitdate input{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:0;outline:none;text-transform:none}
+  :root[data-theme="grim"] .wtag{border-color:var(--line);color:var(--line)}
+  :root[data-theme="grim"] .wtag.due{background:#7d1515;color:#f1e3bf;border-color:var(--line)}
+  :root[data-theme="dark"] .waitdate input, :root[data-theme="terminal"] .waitdate input, :root[data-theme="grim"] .waitdate input{color-scheme:dark}
+  @media (max-width:760px){ .note, .noteedit, .waitedit{padding-left:34px} }
+  @media (hover:none){ .row{flex-wrap:wrap} .acts{width:100%;justify-content:flex-end;flex-wrap:wrap} }
   .subcount{font-size:11px;color:var(--muted);margin-left:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
   .subadd{display:flex;gap:0;padding:4px 8px 6px 22px}
   .subadd input{flex:1;font-size:12px;padding:3px 7px;border-right:0}
@@ -327,6 +358,7 @@
   <div class="summary">
     <div class="stat"><b id="sDone">0</b><span>done this week</span></div>
     <div class="stat"><b id="sOpen">0</b><span>still open</span></div>
+    <div class="stat"><b id="sWait">0</b><span>waiting</span></div>
     <div class="stat"><b id="sRoll">0</b><span>rolled over</span></div>
     <div class="bar"><i id="sBar" style="width:0"></i></div>
   </div>
@@ -335,7 +367,7 @@
     <input type="text" id="newProj" placeholder="Add a project (e.g. New Client Onboarding)…">
     <button class="primary" id="addProj">Add project</button>
   </div>
-  <p class="hint">Unfinished tasks roll into next week automatically · Click P– on a task to set priority 1–5 (right-click lowers) · FLIP a card for a copy-ready weekly summary · Drag a project by its header to reorder · +SUB adds subtasks · EDIT (or double-click) to edit · Enter saves · Shift+Enter adds a line · Esc cancels.</p>
+  <p class="hint">Unfinished tasks roll into next week automatically · Click P– on a task to set priority 1–5 (right-click lowers) · FLIP a card for a copy-ready weekly summary · Drag a project by its header to reorder · +SUB adds subtasks · NOTE adds a reminder · WAIT parks a task you can't finish yet · EDIT (or double-click) to edit · Enter saves · Shift+Enter adds a line · Esc cancels.</p>
 
   <div class="grid" id="grid"></div>
 
@@ -442,6 +474,14 @@
   const subDone = (s, w) => !!s.doneWeek && s.doneWeek <= w;
   const openSub = new Set(); // tasks whose "add subtask" box is open
   const flipped = new Set(); // projects currently showing their summary side
+  const openNotes = new Set(); // long notes that are expanded
+  let noteEdit = null, waitEdit = null; // task whose note / waiting editor is open
+  function focusEditor(kind, tid){
+    requestAnimationFrame(() => {
+      const el = document.querySelector(kind === 'note' ? `.noteedit[data-tid="${tid}"] textarea` : `.waitedit[data-tid="${tid}"] .waiton`);
+      if (el){ el.focus(); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); }
+    });
+  }
 
   // ---------- weekly summary text (for copying into a tracker) ----------
   function weekLabel(w){
@@ -449,16 +489,30 @@
     return `${fmt(mon)} – ${fmt(sun)}, ${sun.getFullYear()}`;
   }
   const oneLine = t => t.replace(/\s*\n\s*/g, ' — ').trim();
+  // Waiting status: t.wait = { on: 'QE review', until: 'YYYY-MM-DD' } (both optional); null when not waiting.
+  const TODAY = key(new Date());
+  const isWaiting = (t, w) => !!t.wait && !isDoneIn(t, w);
+  const followUpDue = t => !!(t.wait && t.wait.until && t.wait.until <= TODAY);
+  const shortDate = k => fmt(parse(k));
+  function waitText(t){
+    const bits = [];
+    if (t.wait.on) bits.push(`waiting on ${t.wait.on}`); else bits.push('waiting');
+    if (t.wait.until) bits.push(`follow up ${shortDate(t.wait.until)}`);
+    return bits.join(', ');
+  }
+  const noteLines = t => t.note && t.note.trim() ? [`    Note: ${oneLine(t.note)}`] : [];
   function summaryText(p, w){
     const list = tasksFor(p.id, w).sort((a,b) => ((b.priority||0) - (a.priority||0)) || a.order - b.order);
     const done = list.filter(t => isDoneIn(t, w));
-    const open = list.filter(t => !isDoneIn(t, w));
+    const open = list.filter(t => !isDoneIn(t, w) && !isWaiting(t, w));
+    const waiting = list.filter(t => isWaiting(t, w));
     const lines = [`${p.name} — Week of ${weekLabel(w)}`, ''];
     lines.push(`Completed (${done.length}):`);
     if (!done.length) lines.push('- None this week');
     done.forEach(t => {
       lines.push(`- ${oneLine(t.text)}`);
       (t.subtasks || []).filter(s => subDone(s, w)).forEach(s => lines.push(`    - ${oneLine(s.text)}`));
+      lines.push(...noteLines(t));
     });
     lines.push('', `In progress (${open.length}):`);
     if (!open.length) lines.push('- Nothing outstanding');
@@ -468,7 +522,15 @@
       const note = subs.length ? ` (${sd.length}/${subs.length} subtasks done)` : '';
       lines.push(`- ${oneLine(t.text)}${note}`);
       subs.filter(s => s.doneWeek === w).forEach(s => lines.push(`    - Done this week: ${oneLine(s.text)}`));
+      lines.push(...noteLines(t));
     });
+    if (waiting.length){
+      lines.push('', `Waiting on (${waiting.length}):`);
+      waiting.forEach(t => {
+        lines.push(`- ${oneLine(t.text)} — ${waitText(t)}`);
+        lines.push(...noteLines(t));
+      });
+    }
     return lines.join('\n');
   }
   function copyText(text, btn){
@@ -503,14 +565,16 @@
     const rel = week === THIS_WEEK ? 'This week' : (week < THIS_WEEK ? 'Past week' : 'Upcoming week');
     document.getElementById('weekLabel').innerHTML = `Week of ${fmt(mon)} – ${fmt(sun)}<span class="sub">${rel}</span>`;
 
-    let done = 0, open = 0, roll = 0;
+    let done = 0, open = 0, roll = 0, waitN = 0;
     grid.innerHTML = '';
     const active = state.projects.filter(p => !p.archived);
 
     active.forEach(p => {
-      const list = tasksFor(p.id, week).sort((a,b) => (isDoneIn(a,week) - isDoneIn(b,week)) || ((b.priority||0) - (a.priority||0)) || a.order - b.order);
+      const rank = t => isDoneIn(t, week) ? 2 : (isWaiting(t, week) ? 1 : 0);   // active, then waiting, then done
+      const list = tasksFor(p.id, week).sort((a,b) => (rank(a) - rank(b)) || ((b.priority||0) - (a.priority||0)) || a.order - b.order);
       const pd = list.filter(t => isDoneIn(t, week)).length;
-      done += pd; open += list.length - pd;
+      const pw = list.filter(t => isWaiting(t, week)).length;
+      done += pd; waitN += pw; open += list.length - pd - pw;
       roll += list.filter(t => t.createdWeek < week && !isDoneIn(t, week)).length;
 
       const card = document.createElement('section');
@@ -589,7 +653,9 @@
         if (isDone) row.classList.add('done');
         const pr = t.priority || 0;
         row.dataset.p = pr;
-        row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><button class="pri" data-p="${pr}" title="Priority ${pr || 'not set'} — click to raise, right-click to lower">${pr ? 'P' + pr : 'P–'}</button><span class="txt"></span><span class="acts"><button class="ghost act sub" title="Add subtask">+SUB</button><button class="ghost act edt" title="Edit task">EDIT</button><button class="ghost act del" title="Delete task">DEL</button></span>`;
+        row.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><button class="pri" data-p="${pr}" title="Priority ${pr || 'not set'} — click to raise, right-click to lower">${pr ? 'P' + pr : 'P–'}</button><span class="txt"></span><span class="acts"><button class="ghost act sub" title="Add subtask">+SUB</button><button class="ghost act nte" title="Add or edit a note">NOTE</button><button class="ghost act wai" title="Mark as waiting">${t.wait && !isDone ? 'UNWAIT' : 'WAIT'}</button><button class="ghost act edt" title="Edit task">EDIT</button><button class="ghost act del" title="Delete task">DEL</button></span>`;
+        const waiting = isWaiting(t, week);
+        if (waiting) row.classList.add('waiting');
         const txt = row.querySelector('.txt');
         txt.textContent = t.text;
         if (t.subtasks.length){
@@ -597,6 +663,17 @@
           sc.className = 'subcount';
           sc.textContent = `${t.subtasks.filter(s => subDone(s, week)).length}/${t.subtasks.length}`;
           txt.appendChild(sc);
+        }
+        if (waiting){
+          const wt = document.createElement('span');
+          const due = followUpDue(t);
+          wt.className = 'wtag' + (due ? ' due' : '');
+          const label = due ? 'FOLLOW UP' : 'WAITING';
+          const bits = [t.wait.on, t.wait.until ? (due ? shortDate(t.wait.until) : 'until ' + shortDate(t.wait.until)) : ''].filter(Boolean);
+          wt.textContent = label + (bits.length ? ' · ' + bits.join(' · ') : '');
+          wt.title = 'Click to change or stop waiting';
+          wt.onclick = e => { e.stopPropagation(); waitEdit = t.id; noteEdit = null; render(); focusEditor('wait', t.id); };
+          txt.appendChild(wt);
         }
         if (t.createdWeek < week && !isDone){
           const tag = document.createElement('span');
@@ -630,7 +707,54 @@
           if (openSub.has(t.id)) openSub.delete(t.id); else openSub.add(t.id);
           render(); focusSub(t.id);
         };
+        row.querySelector('.nte').onclick = () => { noteEdit = noteEdit === t.id ? null : t.id; waitEdit = null; render(); focusEditor('note', t.id); };
+        row.querySelector('.wai').onclick = () => {
+          if (t.wait && !isDone){ t.wait = null; waitEdit = null; save(); render(); return; }   // UNWAIT
+          waitEdit = waitEdit === t.id ? null : t.id; noteEdit = null; render(); focusEditor('wait', t.id);
+        };
         li.appendChild(row);
+
+        // ----- note (information, not a to-do) -----
+        if (noteEdit === t.id){
+          const ed = document.createElement('div');
+          ed.className = 'noteedit'; ed.dataset.tid = t.id;
+          ed.innerHTML = '<textarea class="notebox" rows="2" placeholder="Note: reminders, context, part numbers, who you talked to…"></textarea><div class="editbar"><button class="primary" data-a="save">Save note</button><button data-a="cancel">Cancel</button>' + (t.note ? '<button class="ghost" data-a="del">Remove note</button>' : '') + '<span class="edithint">Ctrl+Enter saves</span></div>';
+          const ta = ed.querySelector('textarea');
+          ta.value = t.note || '';
+          const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+          ta.addEventListener('input', grow); requestAnimationFrame(grow);
+          const done = keep => { if (keep !== null){ t.note = keep.trim() ? keep.replace(/\s+$/, '') : ''; if (!t.note) delete t.note; save(); } noteEdit = null; render(); };
+          ta.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); done(ta.value); } if (e.key === 'Escape') done(null); };
+          ed.querySelector('[data-a="save"]').onclick = () => done(ta.value);
+          ed.querySelector('[data-a="cancel"]').onclick = () => done(null);
+          const del = ed.querySelector('[data-a="del"]'); if (del) del.onclick = () => done('');
+          li.appendChild(ed);
+        } else if (t.note && t.note.trim()){
+          const nt = document.createElement('div');
+          const long = t.note.includes('\n') || t.note.length > 80;
+          nt.className = 'note' + (long && !openNotes.has(t.id) ? ' folded' : '') + (long ? ' long' : '');
+          nt.innerHTML = '<span class="nmark">✎</span><span class="ntext"></span>';
+          nt.querySelector('.ntext').textContent = t.note;
+          nt.title = long ? (openNotes.has(t.id) ? 'Click to fold · double-click to edit' : 'Click to expand · double-click to edit') : 'Double-click to edit';
+          nt.onclick = () => { if (!long) return; if (openNotes.has(t.id)) openNotes.delete(t.id); else openNotes.add(t.id); render(); };
+          nt.ondblclick = () => { noteEdit = t.id; waitEdit = null; render(); focusEditor('note', t.id); };
+          li.appendChild(nt);
+        }
+
+        // ----- waiting editor -----
+        if (waitEdit === t.id){
+          const wd = document.createElement('div');
+          wd.className = 'waitedit'; wd.dataset.tid = t.id;
+          wd.innerHTML = '<div class="waitrow"><input type="text" class="waiton" placeholder="Waiting on… (e.g. QE review)"><label class="waitdate">Follow up <input type="date" class="waituntil"></label></div><div class="editbar"><button class="primary" data-a="set">' + (t.wait ? 'Update' : 'Mark waiting') + '</button><button data-a="cancel">Cancel</button>' + (t.wait ? '<button class="ghost" data-a="stop">Stop waiting</button>' : '') + '</div>';
+          const on = wd.querySelector('.waiton'), until = wd.querySelector('.waituntil');
+          on.value = (t.wait && t.wait.on) || ''; until.value = (t.wait && t.wait.until) || '';
+          const set = () => { t.wait = { on: on.value.trim(), until: until.value || '' }; waitEdit = null; save(); render(); };
+          on.onkeydown = e => { if (e.key === 'Enter') set(); if (e.key === 'Escape'){ waitEdit = null; render(); } };
+          wd.querySelector('[data-a="set"]').onclick = set;
+          wd.querySelector('[data-a="cancel"]').onclick = () => { waitEdit = null; render(); };
+          const stop = wd.querySelector('[data-a="stop"]'); if (stop) stop.onclick = () => { t.wait = null; waitEdit = null; save(); render(); };
+          li.appendChild(wd);
+        }
 
         // ----- subtasks -----
         if (t.subtasks.length || openSub.has(t.id)){
@@ -738,10 +862,11 @@
 
     if (!active.length) grid.innerHTML = '<div class="empty">No projects yet. Type a project name in the box above and click ADD PROJECT to get started — or sign in to sync (bottom of the page) to load your saved list.</div>';
 
-    const total = done + open;
+    const total = done + open + waitN;
     document.getElementById('sDone').textContent = done;
     document.getElementById('sOpen').textContent = open;
     document.getElementById('sRoll').textContent = roll;
+    document.getElementById('sWait').textContent = waitN;
     document.getElementById('sBar').style.width = total ? (done/total*100) + '%' : '0';
 
     // archived projects
