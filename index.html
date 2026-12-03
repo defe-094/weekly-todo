@@ -55,30 +55,30 @@
   :root[data-theme="color"]{ --bg:#f4f3ee; --card:#fbfaf6; --ink:#151515; --muted:#6d6b66; --line:#151515; --soft:#d9d6cd;
     --accent:#151515; --accent-soft:#eceae2; --done:#9a978f; --roll:#5a3d00; --roll-soft:#ffd84d; --dot:#151515; --dot-op:.5;
     --p1:#2f7de1; --p2:#1f9d55; --p3:#e8b800; --p4:#f07c1b; --p5:#dc2f2f; }
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .pri[data-p="1"]{background:var(--p1);border:1px solid var(--p1);color:#fff;font-weight:700}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .pri[data-p="2"]{background:var(--p2);border:1px solid var(--p2);color:#fff;font-weight:700}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .pri[data-p="3"]{background:var(--p3);border:1px solid var(--p3);color:#151515;font-weight:700;line-height:14px}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .pri[data-p="4"]{background:var(--p4);border:1px solid var(--p4);color:#fff;font-weight:800}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .pri[data-p="5"]{background:var(--p5);border:1px solid var(--p5);color:#fff;font-weight:800;outline:1px solid var(--p5);outline-offset:1px}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .row[data-p="1"] .txt{color:var(--ink)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .row[data-p="3"]{box-shadow:inset 2px 0 0 var(--p3)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .row[data-p="4"]{box-shadow:inset 3px 0 0 var(--p4)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .row[data-p="5"]{box-shadow:inset 4px 0 0 var(--p5)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .row.done{box-shadow:none}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .row input[type=checkbox]:checked{background:var(--p2);border-color:var(--p2)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .row input[type=checkbox]:checked::after{background:#fff}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .pri[data-p="1"]{background:var(--p1);border:1px solid var(--p1);color:#fff;font-weight:700}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .pri[data-p="2"]{background:var(--p2);border:1px solid var(--p2);color:#fff;font-weight:700}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .pri[data-p="3"]{background:var(--p3);border:1px solid var(--p3);color:#151515;font-weight:700;line-height:14px}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .pri[data-p="4"]{background:var(--p4);border:1px solid var(--p4);color:#fff;font-weight:800}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .pri[data-p="5"]{background:var(--p5);border:1px solid var(--p5);color:#fff;font-weight:800;outline:1px solid var(--p5);outline-offset:1px}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .row[data-p="1"] .txt{color:var(--ink)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .row[data-p="3"]{box-shadow:inset 2px 0 0 var(--p3)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .row[data-p="4"]{box-shadow:inset 3px 0 0 var(--p4)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .row[data-p="5"]{box-shadow:inset 4px 0 0 var(--p5)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .row.done{box-shadow:none}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .row input[type=checkbox]:checked{background:var(--p2);border-color:var(--p2)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .row input[type=checkbox]:checked::after{background:#fff}
   /* full red → yellow → green scale stretched across the whole bar; the fill shows the part reached so far */
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) #sBar{background-image:linear-gradient(90deg, #ff2a2a 0%, #ff7a00 25%, #ffe000 50%, #9be600 75%, #00c853 100%);background-size:var(--bgsize, 100%) 100%;background-repeat:no-repeat}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .pct{color:hsl(var(--h, 0) 90% 40%)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) #sDone{color:var(--p2)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) #sOpen{color:var(--p1)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) #sWait{color:#8a4fd8}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) #sRoll{color:#ffc400;text-shadow:0 1px 0 rgba(0,0,0,.28)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .wtag{border-color:#8a4fd8;color:#6b35b8}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .wtag.due{background:var(--p5);border-color:var(--p5);color:#fff}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .note .nmark{color:var(--p1)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .themes button.on{background:var(--card);color:var(--p2);font-weight:800}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .themes button.on:hover{background:var(--card);color:var(--p2)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) #sBar{background-image:linear-gradient(90deg, #ff2a2a 0%, #ff7a00 25%, #ffe000 50%, #9be600 75%, #00c853 100%);background-size:var(--bgsize, 100%) 100%;background-repeat:no-repeat}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .pct{color:hsl(var(--h, 0) 90% 40%)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) #sDone{color:var(--p2)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) #sOpen{color:var(--p1)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) #sWait{color:#8a4fd8}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) #sRoll{color:#ffc400;text-shadow:0 1px 0 rgba(0,0,0,.28)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .wtag{border-color:#8a4fd8;color:#6b35b8}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .wtag.due{background:var(--p5);border-color:var(--p5);color:#fff}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .note .nmark{color:var(--p1)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .themes button.on{background:var(--card);color:var(--p2);font-weight:800}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .themes button.on:hover{background:var(--card);color:var(--p2)}
   /* ---- grim theme: gothic, brass, crimson, bone (original styling) ---- */
   :root[data-theme="grim"]{ --bg:#0b0907; --card:#16120d; --ink:#e0cfa3; --muted:#8f7d57; --line:#a8823a; --soft:#3b2f1e;
     --accent-soft:#231b12; --done:#6e604a; --roll:#f1e3bf; --roll-soft:#7d1515; --dot:#a8823a; --dot-op:.42;
@@ -395,11 +395,11 @@
   .dtag.today{border-width:2px;font-weight:700}
   .dtag.over{background:var(--ink);color:var(--bg);font-weight:800}
   .rtag{border-style:dotted;color:var(--muted);border-color:var(--muted)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .dtag.today{border-color:var(--p4);color:var(--p4)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .dtag.over{background:var(--p5);border-color:var(--p5);color:#fff}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .rtag{border-color:var(--p1);color:var(--p1)}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .ts-item.over .ts-why{background:var(--p5);border-color:var(--p5);color:#fff}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .ts-item.today .ts-why{border-color:var(--p4);color:var(--p4)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .dtag.today{border-color:var(--p4);color:var(--p4)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .dtag.over{background:var(--p5);border-color:var(--p5);color:#fff}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .rtag{border-color:var(--p1);color:var(--p1)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .ts-item.over .ts-why{background:var(--p5);border-color:var(--p5);color:#fff}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .ts-item.today .ts-why{border-color:var(--p4);color:var(--p4)}
   :root[data-theme="grim"] .dtag.over, :root[data-theme="grim"] .ts-item.over .ts-why{background:#7d1515;color:#f1e3bf;border-color:var(--line)}
   /* ---- drag a task to another project ---- */
   .tgrip{flex:none;cursor:grab;color:var(--muted);opacity:0;font-size:12px;line-height:1.6;margin:0 -4px 0 -6px;user-select:none}
@@ -437,7 +437,7 @@
   .hchart .hlabel{font:700 10px var(--mono);fill:var(--ink);text-anchor:middle}
   .hchart .haxis{font:9px var(--mono);fill:var(--muted);text-anchor:middle}
   .hchart .hbase{stroke:var(--line);stroke-width:1}
-  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"]) .hchart .hbar{fill:hsl(var(--hh) 75% 48%)}
+  :root:is([data-theme="color"],[data-theme="colordark"],[data-theme="pitch"],[data-theme="redday"]) .hchart .hbar{fill:hsl(var(--hh) 75% 48%)}
   :root[data-theme="grim"] .hchart .hbar{fill:#8e1818}
   .htable{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
   .htable th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line);padding:3px 4px}
@@ -565,53 +565,84 @@
   :root[data-theme="pitch"]{ --bg:#f6fbf3; --card:#fbfdf9; --ink:#10210f; --muted:#5b6f58; --line:#163d1f; --soft:#d6e6d1;
     --accent:#163d1f; --accent-soft:#e7f3e2; --done:#8ea18a; --roll:#3b2a00; --roll-soft:#ffd84d; --dot:#0b3d1a; --dot-op:.35;
     --p1:#2f7de1; --p2:#1f9d55; --p3:#ffd000; --p4:#f07c1b; --p5:#e0242b; }
-  :root[data-theme="pitch"] body{
+  :root:is([data-theme="pitch"],[data-theme="redday"]) body{
     background:
       linear-gradient(90deg, transparent calc(50% - 1.5px), rgba(255,255,255,.28) calc(50% - 1.5px), rgba(255,255,255,.28) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
       repeating-linear-gradient(90deg, #3c8c37 0 90px, #47993f 90px 180px) fixed;
     background-attachment:fixed}
-  :root[data-theme="pitch"] body::before{content:"";position:fixed;left:50%;top:55%;width:340px;height:340px;margin:-170px 0 0 -170px;border:3px solid rgba(255,255,255,.28);border-radius:50%;pointer-events:none;z-index:0}
-  :root[data-theme="pitch"] .wrap{position:relative;z-index:1}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) body::before{content:"";position:fixed;left:50%;top:55%;width:340px;height:340px;margin:-170px 0 0 -170px;border:3px solid rgba(255,255,255,.28);border-radius:50%;pointer-events:none;z-index:0}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .wrap{position:relative;z-index:1}
   /* scoreboard: header + stats */
-  :root[data-theme="pitch"] header, :root[data-theme="pitch"] .summary{
+  :root:is([data-theme="pitch"],[data-theme="redday"]) header, :root:is([data-theme="pitch"],[data-theme="redday"]) .summary{
     --ink:#f2f8ee; --card:#0f2216; --bg:#0a170f; --line:#2f6b3b; --muted:#97bf9e; --accent-soft:#183a24; --soft:#24452d;
     background:linear-gradient(#132a1b,#0b1910);color:var(--ink);border:2px solid #0a170f;box-shadow:0 6px 0 rgba(0,0,0,.25)}
-  :root[data-theme="pitch"] .summary .stat b{font-size:26px;letter-spacing:.06em;text-shadow:0 0 8px currentColor}
-  :root[data-theme="pitch"] #sDone{color:#5dff8f !important}
-  :root[data-theme="pitch"] #sOpen{color:#7fc4ff !important}
-  :root[data-theme="pitch"] #sWait{color:#d6b4ff !important}
-  :root[data-theme="pitch"] #sRoll{color:#ffd84d !important;text-shadow:0 0 8px #ffd84d !important}
-  :root[data-theme="pitch"] h1::before{content:"⚽";width:auto;height:auto;background:none;font-size:13px}
-  :root[data-theme="pitch"] .themesel select{background:#0a170f;color:#f2f8ee}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .summary .stat b{font-size:26px;letter-spacing:.06em;text-shadow:0 0 8px currentColor}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) #sDone{color:#5dff8f !important}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) #sOpen{color:#7fc4ff !important}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) #sWait{color:#d6b4ff !important}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) #sRoll{color:#ffd84d !important;text-shadow:0 0 8px #ffd84d !important}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) h1::before{content:"⚽";width:auto;height:auto;background:none;font-size:13px}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .themesel select{background:#0a170f;color:#f2f8ee}
   /* progress bar = chalk path with the ball running toward the goal */
-  :root[data-theme="pitch"] .bar{height:16px;border:2px solid rgba(255,255,255,.75);background:repeating-linear-gradient(90deg,#2f7a2c 0 14px,#3a8a35 14px 28px);position:relative;margin-right:26px}
-  :root[data-theme="pitch"] #sBar{position:relative;background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 8px, transparent 8px 13px) !important;background-size:auto !important;background-position:0 50% !important;background-repeat:repeat-x !important;height:3px;margin-top:4.5px}
-  :root[data-theme="pitch"] #sBar::after{content:"⚽";position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:15px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-  :root[data-theme="pitch"] .bar::after{content:"🥅";position:absolute;right:-26px;top:50%;transform:translateY(-50%);font-size:18px;line-height:1}
-  :root[data-theme="pitch"] .pct{color:#5dff8f !important;text-shadow:0 0 8px rgba(93,255,143,.6)}
-  :root[data-theme="pitch"] .barbox{gap:36px}
-  :root[data-theme="pitch"] .pct{min-width:62px}
-  :root[data-theme="pitch"] .pct[data-full="1"]{font-size:0}
-  :root[data-theme="pitch"] .pct[data-full="1"]::after{content:"GOAL!";font-size:16px;letter-spacing:.08em;color:#ffd84d;text-shadow:0 0 10px #ffd84d}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .bar{height:16px;border:2px solid rgba(255,255,255,.75);background:repeating-linear-gradient(90deg,#2f7a2c 0 14px,#3a8a35 14px 28px);position:relative;margin-right:26px}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) #sBar{position:relative;background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 8px, transparent 8px 13px) !important;background-size:auto !important;background-position:0 50% !important;background-repeat:repeat-x !important;height:3px;margin-top:4.5px}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) #sBar::after{content:"⚽";position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:15px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .bar::after{content:"🥅";position:absolute;right:-26px;top:50%;transform:translateY(-50%);font-size:18px;line-height:1}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .pct{color:#5dff8f !important;text-shadow:0 0 8px rgba(93,255,143,.6)}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .barbox{gap:36px}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .pct{min-width:62px}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .pct[data-full="1"]{font-size:0}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .pct[data-full="1"]::after{content:"GOAL!";font-size:16px;letter-spacing:.08em;color:#ffd84d;text-shadow:0 0 10px #ffd84d}
   /* things sitting directly on the grass */
-  :root[data-theme="pitch"] .footer, :root[data-theme="pitch"] .archived, :root[data-theme="pitch"] .fcount, :root[data-theme="pitch"] #saveNote, :root[data-theme="pitch"] #syncNote{color:#f2f8ee;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .footer, :root:is([data-theme="pitch"],[data-theme="redday"]) .archived, :root:is([data-theme="pitch"],[data-theme="redday"]) .fcount, :root:is([data-theme="pitch"],[data-theme="redday"]) #saveNote, :root:is([data-theme="pitch"],[data-theme="redday"]) #syncNote{color:#f2f8ee;text-shadow:0 1px 2px rgba(0,0,0,.45)}
   /* project cards: white panels with the team color under the header */
-  :root[data-theme="pitch"] .proj{border:2px solid #f2f8ee}
-  :root[data-theme="pitch"] .proj-head{border-bottom:3px solid var(--c)}
-  :root[data-theme="pitch"] .proj .minibar{background:#e3efe0}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .proj{border:2px solid #f2f8ee}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .proj-head{border-bottom:3px solid var(--c)}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .proj .minibar{background:#e3efe0}
   /* priorities as referee-style cards */
-  :root[data-theme="pitch"] .pri[data-p]:not([data-p="0"]){border-radius:2px;min-width:22px;box-shadow:1px 1px 0 rgba(0,0,0,.25)}
-  :root[data-theme="pitch"] .pri[data-p="3"]{transform:rotate(-5deg)}
-  :root[data-theme="pitch"] .pri[data-p="5"]{transform:rotate(-8deg);outline:none}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .pri[data-p]:not([data-p="0"]){border-radius:2px;min-width:22px;box-shadow:1px 1px 0 rgba(0,0,0,.25)}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .pri[data-p="3"]{transform:rotate(-5deg)}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .pri[data-p="5"]{transform:rotate(-8deg);outline:none}
   /* checkbox: a ball drops in when done */
-  :root[data-theme="pitch"] .row input[type=checkbox]{border-radius:50%;border:1.5px solid #163d1f;background:#fff}
-  :root[data-theme="pitch"] .row input[type=checkbox]:checked{background:#fff !important;border-color:#163d1f !important}
-  :root[data-theme="pitch"] .row input[type=checkbox]:checked::after{content:"⚽";background:none !important;width:auto !important;height:auto !important;font-size:12px;line-height:1}
-  :root[data-theme="pitch"] ul.subs .row input[type=checkbox]:checked::after{font-size:10px}
-  :root[data-theme="pitch"] .tag{background:#ffd84d;color:#3b2a00}
-  :root[data-theme="pitch"] .todaystrip{border:2px solid #f2f8ee}
-  :root[data-theme="pitch"] .viz span{background:#5dff8f}
-  :root[data-theme="pitch"] .hchart .hbar{fill:#2f9a3a}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .row input[type=checkbox]{border-radius:50%;border:1.5px solid #163d1f;background:#fff}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .row input[type=checkbox]:checked{background:#fff !important;border-color:#163d1f !important}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .row input[type=checkbox]:checked::after{content:"⚽";background:none !important;width:auto !important;height:auto !important;font-size:12px;line-height:1}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) ul.subs .row input[type=checkbox]:checked::after{font-size:10px}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .tag{background:#ffd84d;color:#3b2a00}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .todaystrip{border:2px solid #f2f8ee}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .viz span{background:#5dff8f}
+  :root:is([data-theme="pitch"],[data-theme="redday"]) .hchart .hbar{fill:#2f9a3a}
+
+  /* ---- Matchday Red: red / black / white / gold stadium theme, built on Pitch (original — no club names, crests or emblems) ---- */
+  :root[data-theme="redday"]{ --bg:#fbf7f6; --card:#fffdfc; --ink:#1a0d0d; --muted:#6e5a58; --line:#2a0b0b; --soft:#ecd9d6;
+    --accent:#c8102e; --accent-soft:#f7e6e4; --done:#a8948f; --roll:#2a1d00; --roll-soft:#f2c14e; --dot:#3a0a0a; --dot-op:.35;
+    --p1:#3f6fc8; --p2:#2e9e5b; --p3:#f2c14e; --p4:#ea6a1f; --p5:#c8102e; }
+  :root[data-theme="redday"] body{
+    background:
+      radial-gradient(1200px 500px at 50% -10%, rgba(255,255,255,.12), transparent 70%),
+      repeating-linear-gradient(90deg, #a30d24 0 90px, #b5112a 90px 180px) fixed;
+    background-attachment:fixed}
+  :root[data-theme="redday"] body::before{border-color:rgba(255,255,255,.22)}
+  :root[data-theme="redday"] header, :root[data-theme="redday"] .summary{
+    --ink:#fbf3f1; --card:#141010; --bg:#0c0909; --line:#5a1a1f; --muted:#c9a9a5; --accent-soft:#2a1416; --soft:#3a2224;
+    background:linear-gradient(#1a1212,#0b0808);border:2px solid #0b0808;box-shadow:0 6px 0 rgba(0,0,0,.3), inset 0 -3px 0 #d4a73a}
+  :root[data-theme="redday"] h1::before{content:"";width:12px;height:12px;background:#c8102e;outline:2px solid #d4a73a;border-radius:50%}
+  :root[data-theme="redday"] #sDone{color:#ffffff !important;text-shadow:0 0 8px rgba(255,255,255,.6) !important}
+  :root[data-theme="redday"] #sOpen{color:#ff5b6e !important;text-shadow:0 0 8px rgba(255,91,110,.6) !important}
+  :root[data-theme="redday"] #sWait{color:#e4c7ff !important}
+  :root[data-theme="redday"] #sRoll{color:#f2c14e !important;text-shadow:0 0 8px #f2c14e !important}
+  :root[data-theme="redday"] .bar{border-color:rgba(255,255,255,.8);background:repeating-linear-gradient(90deg,#2f7a2c 0 14px,#3a8a35 14px 28px)}
+  :root[data-theme="redday"] .pct{color:#f2c14e !important;text-shadow:0 0 8px rgba(242,193,78,.6) !important}
+  :root[data-theme="redday"] .pct[data-full="1"]::after{color:#fff;text-shadow:0 0 10px #ff5b6e}
+  :root[data-theme="redday"] .proj{border:2px solid #fff}
+  :root[data-theme="redday"] .proj-head{background:linear-gradient(#fff,#fbf3f1)}
+  :root[data-theme="redday"] .row input[type=checkbox]{border-color:#2a0b0b}
+  :root[data-theme="redday"] .row input[type=checkbox]:checked{border-color:#c8102e !important}
+  :root[data-theme="redday"] .todaystrip{border-color:#fff}
+  :root[data-theme="redday"] .chips button.on, :root[data-theme="redday"] button.primary{background:#c8102e;color:#fff;border-color:#c8102e}
+  :root[data-theme="redday"] .viz span{background:#ff5b6e}
+  :root[data-theme="redday"] .hchart .hbar{fill:#c8102e}
+  :root[data-theme="redday"] .themesel select{background:#0c0909;color:#fbf3f1}
   .hint{color:var(--muted);font-size:11px;margin:0 0 14px}
   .dot{width:9px;height:9px;background:var(--c);flex:none;outline:1px solid var(--line)}
 </style>
@@ -619,7 +650,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.27</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.28</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -2265,7 +2296,7 @@
           '<b>Trash</b> holds deleted tasks and projects for 30 days.'
         ]) +
         sec('Look and feel', [
-          'Pick a look from the <b>Theme</b> menu: Light, Dark, Terminal, Grim, Spectrum, Dark Spectrum, Glass or Pitch ⚽ (soccer: the ⚽ runs toward the goal as you finish tasks).',
+          'Pick a look from the <b>Theme</b> menu: Light, Dark, Terminal, Grim, Spectrum, Dark Spectrum, Glass, Pitch ⚽ or Matchday Red (soccer themes: the ⚽ runs toward the goal as you finish tasks).',
           '<b>⇅ Arrange themes…</b> at the bottom of that menu lets you reorder the list (saved on this device).'
         ]) +
         sec('Saving and syncing', [
@@ -2291,7 +2322,7 @@
   const THEMES = [
     { v: 'light', label: 'Light' }, { v: 'dark', label: 'Dark' }, { v: 'terminal', label: 'Terminal' },
     { v: 'grim', label: 'Grim' }, { v: 'color', label: 'Spectrum' }, { v: 'colordark', label: 'Dark Spectrum' },
-    { v: 'glass', label: 'Glass' }, { v: 'pitch', label: 'Pitch ⚽' }
+    { v: 'glass', label: 'Glass' }, { v: 'pitch', label: 'Pitch ⚽' }, { v: 'redday', label: 'Matchday Red' }
   ];
   const ORDER_KEY = 'weekly-todo-theme-order';
   function themeOrder(){
