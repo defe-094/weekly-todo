@@ -668,6 +668,118 @@
   .proj.folded > ul, .proj.folded > .add, .proj.folded > .minibar, .proj.folded > .snoozebar{display:none}
   .proj.folded .proj-head{border-bottom:0}
   @media (max-width:760px){ .revrow{flex-wrap:wrap} .revacts{max-width:none;width:100%;justify-content:flex-start} }
+
+  /* ---- v1.30: tabs, dependency map, calendar, resources ---- */
+  .tabs{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-top:0;background:var(--card);margin:-1px 0 16px}
+  .tabs button{border:0;border-right:1px solid var(--line);padding:9px 18px;font-size:12px;letter-spacing:.12em;background:transparent;color:var(--ink)}
+  .tabs button.on{background:var(--ink);color:var(--bg)}
+  .tabs button:not(.on):hover{background:var(--accent-soft)}
+  .view[hidden]{display:none !important}
+  .emptyview{border:1px dashed var(--line);padding:22px;color:var(--muted);font-size:13px;line-height:1.6;background:var(--card)}
+  .pdue{font-size:10px;letter-spacing:.06em;color:var(--muted);border:1px solid var(--soft);padding:1px 4px;white-space:nowrap}
+  .pdue.over{color:var(--ink);border-color:var(--line);font-weight:700}
+  .btag{cursor:pointer}
+  .proj.flash{outline:2px solid var(--ink);outline-offset:3px}
+  /* dependency map */
+  .depbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+  .depbar select{font:inherit;font-size:12px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:0;padding:5px 6px;max-width:260px}
+  .depadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .deparrow{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .depsheet{background:var(--card);border:1px solid var(--line);padding:26px 22px 18px}
+  .dephead{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:26px;margin-bottom:26px;align-items:stretch}
+  .dh-box{border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:12px 14px;text-align:center;font-size:clamp(12px,1.35vw,17px);font-weight:600;letter-spacing:.08em;line-height:1.55;min-width:0}
+  .dh-box pre{margin:0;font:inherit;text-align:left;white-space:pre;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .dh-title{border:4px double var(--line);overflow-wrap:anywhere}
+  .depcanvas{overflow-x:auto;padding-bottom:6px}
+  .depsvg{display:block;font-family:var(--mono);max-width:100%;height:auto}
+  .dg-cap.lane{font-size:10px;fill:var(--muted);letter-spacing:.12em}
+  .dg-line{fill:none;stroke:var(--line);stroke-width:1.3}
+  .dg-line.met{stroke-dasharray:4 3}
+  .dg-shadow{fill:url(#dgDots);opacity:var(--dot-op)}
+  .dg-box{fill:var(--card);stroke:var(--line);stroke-width:1.3}
+  .dg-box.inner{fill:none}
+  .dg-label{fill:var(--ink);font-size:12.5px;letter-spacing:.06em;text-anchor:middle;font-weight:600}
+  .dg-sub{fill:var(--ink);font-size:11px;letter-spacing:.05em;text-anchor:middle}
+  .dg-sub.done{fill:var(--done);text-decoration:line-through}
+  .dg-cap{fill:var(--ink);font-size:12px;letter-spacing:.14em;font-weight:600}
+  .dg-tag{fill:var(--muted);font-size:9.5px;letter-spacing:.1em}
+  .dg-node{cursor:pointer;outline:none}
+  .dg-node:hover .dg-box,.dg-node:focus .dg-box{stroke-width:2.4}
+  .dg-node.ready .dg-box{stroke-width:2.6}
+  .dg-node.ready .dg-tag{fill:var(--ink);font-weight:700}
+  .dg-node.done .dg-box{stroke-dasharray:3 3}
+  .dg-node.done .dg-label{fill:var(--done)}
+  .dg-strike{stroke:var(--done);stroke-width:1.3}
+  .deplower{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+  .depcol{background:var(--card);border:1px solid var(--line);padding:12px 14px}
+  .depstep{margin:8px 0 10px}
+  .depstep .ds-h{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .depstep.cur .ds-h{color:var(--ink);font-weight:700}
+  .ds-t{display:block;width:100%;text-align:left;border:0;background:none;padding:3px 0 3px 8px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--ink)}
+  .ds-t.done{color:var(--done);text-decoration:line-through}
+  .ds-t.ready{font-weight:700}
+  .ds-t:hover{background:var(--accent-soft)}
+  .deplink{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--soft)}
+  .deplink .dl-a,.deplink .dl-b{flex:1;min-width:0;overflow-wrap:anywhere}
+  .deplink .dl-arrow{color:var(--muted)}
+  .deplink button{font-size:12px;padding:0 6px}
+  /* calendar */
+  .calbar{display:flex;flex-wrap:wrap;align-items:stretch;border:1px solid var(--line);background:var(--card);margin-bottom:12px}
+  .calbar > button{border:0;border-right:1px solid var(--line);padding:8px 14px}
+  .calbar #calPrev{border-right:1px solid var(--line)}
+  .cal-label{padding:8px 18px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;min-width:200px;text-align:center;border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .cal-key{margin-left:auto;display:flex;gap:14px;align-items:center;padding:0 14px;font-size:11px;color:var(--muted)}
+  .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line);background:var(--card)}
+  .cal-dow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted)}
+  .cal-cell{min-height:112px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 6px;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .cal-cell.other{background:var(--bg)}
+  .cal-cell.other .cal-num{color:var(--muted);opacity:.6}
+  .cal-cell.wkend:not(.other){background:color-mix(in srgb, var(--card) 85%, var(--soft))}
+  .cal-num{font-size:12px;font-weight:700;align-self:flex-start;padding:0 4px}
+  .cal-cell.today .cal-num{background:var(--ink);color:var(--bg)}
+  .cal-it{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--c);background:var(--accent-soft);color:var(--ink);font-size:11px;letter-spacing:0;text-transform:none;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal-it.k-proj{background:var(--ink);color:var(--bg);font-weight:700;border-left-width:6px}
+  .cal-it.k-start{background:transparent;border-left-style:dashed;color:var(--muted)}
+  .cal-it.done{text-decoration:line-through;color:var(--done)}
+  .cal-it.over{font-weight:700;outline:1px solid var(--line);outline-offset:-1px}
+  .cal-it:hover{filter:brightness(.95);outline:1px solid var(--line)}
+  .cal-more{font-size:10px;color:var(--muted);padding-left:4px}
+  .calagenda{display:none}
+  .ag-day{border:1px solid var(--line);background:var(--card);padding:8px 10px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
+  .ag-day.today{border-width:2px}
+  .ag-date{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .calhint{margin-top:10px}
+  /* resources */
+  .resbar{display:flex;gap:0;margin-bottom:10px}
+  .resbar .searchbox{flex:1}
+  .reschips{margin-bottom:12px}
+  .resgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px;align-items:start}
+  .rescard{background:var(--card);border:1px solid var(--line);padding:12px 14px;position:relative;min-width:0}
+  .rescard::after{content:"";position:absolute;inset:12px -12px -12px 12px;z-index:-1;pointer-events:none;opacity:var(--dot-op);
+    background:radial-gradient(circle, var(--dot) 0.8px, transparent 1.05px) 0 0 / 4px 4px, radial-gradient(circle, var(--dot) 0.8px, transparent 1.05px) 2px 2px / 4px 4px}
+  .rc-head{display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:8px}
+  .rc-head h3{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;flex:1;min-width:0;overflow-wrap:anywhere}
+  .rc-cat{font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);padding:1px 5px;white-space:nowrap}
+  .rc-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
+  .rc-body a{color:var(--ink)}
+  .rc-acts{display:flex;gap:4px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .rc-acts button{font-size:11px;padding:2px 6px}
+  .rc-date{margin-left:auto;font-size:10px;color:var(--muted);letter-spacing:.04em}
+  .rescard.editing{display:flex;flex-direction:column;gap:6px;grid-column:1/-1}
+  .rescard.editing input,.rescard.editing textarea{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:7px 8px;width:100%;box-sizing:border-box}
+  .rescard.editing textarea{resize:vertical;min-height:160px;line-height:1.5}
+  .resfoot{display:flex;flex-wrap:wrap;gap:0;align-items:center;margin-top:26px}
+  .resfoot .mtext{margin:0 0 0 12px;font-size:11px}
+  @media (max-width:760px){
+    .tabs button{flex:1;padding:9px 6px;font-size:10px;letter-spacing:.06em}
+    .dephead{grid-template-columns:1fr;gap:12px}
+    .deplower{grid-template-columns:1fr}
+    .calgrid{display:none}
+    .calagenda{display:block}
+    .cal-key{display:none}
+    .cal-label{min-width:0;flex:1}
+    .resgrid{grid-template-columns:1fr}
+  }
   .hint{color:var(--muted);font-size:11px;margin:0 0 14px}
   .dot{width:9px;height:9px;background:var(--c);flex:none;outline:1px solid var(--line)}
 </style>
@@ -675,7 +787,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.29</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.30</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -685,6 +797,7 @@
         <span class="ht">Drag ⠿ to move a task · drag a project header to reorder</span>
         <span class="ht">FLIP a card for project notes + weekly summary</span>
         <span class="ht">EDIT or double-click to edit · Enter saves · Esc cancels · Ctrl+Z undoes</span>
+        <span class="ht">Tabs: Projects · Dependencies · Calendar · Resources ( [ ] to switch )</span>
         <span class="ht">Press ? for keyboard shortcuts</span>
       </span>
     </h1>
@@ -710,6 +823,14 @@
     </div>
   </header>
 
+  <nav class="tabs" id="tabs" role="tablist">
+    <button role="tab" data-view="projects" title="Your weekly project board">Projects</button>
+    <button role="tab" data-view="deps" title="See what each task depends on and the order to finish a project">Dependencies</button>
+    <button role="tab" data-view="cal" title="Month calendar of due dates">Calendar</button>
+    <button role="tab" data-view="res" title="How-to instructions for the team">Resources</button>
+  </nav>
+
+  <div class="view" id="view-projects">
   <div class="summary">
     <div class="stat"><b id="sDone">0</b><span>done this week</span></div>
     <div class="stat"><b id="sOpen">0</b><span>still open</span></div>
@@ -738,6 +859,11 @@
 
   <div class="archived" id="completedBox"></div>
   <div class="archived" id="archived"></div>
+  </div>
+
+  <div class="view" id="view-deps" hidden></div>
+  <div class="view" id="view-cal" hidden></div>
+  <div class="view" id="view-res" hidden></div>
 
   <div class="footer">
     <button id="exportBtn">Export backup</button>
@@ -836,6 +962,7 @@
     if (!Array.isArray(st.tasks)) st.tasks = [];
     if (!Array.isArray(st.trash)) st.trash = [];
     st.trash = st.trash.filter(x => Date.now() - (x.at || 0) < TRASH_DAYS * 864e5);
+    if (!Array.isArray(st.resources)) st.resources = [];
     st.copyPrefs = Object.assign({ style: 'bullets', notes: true, progress: true, waiting: true, subtasks: true }, st.copyPrefs || {});
     return st;
   }
@@ -1120,7 +1247,7 @@
           <button class="ghost foldbtn" data-act="fold" title="${folded.has(p.id) ? 'Unfold project' : 'Fold project (show only the header)'}" aria-expanded="${!folded.has(p.id)}">${folded.has(p.id) ? '▸' : '▾'}</button>
           <span class="grip" aria-hidden="true">⠿</span>
           <h2 title="Double-click to rename"></h2>
-          ${p.note && p.note.trim() ? '<span class="pnote-mark" title="This project has notes — FLIP to see them">✎</span>' : ''}<span class="count">${pd}/${list.length}</span>
+          ${p.note && p.note.trim() ? '<span class="pnote-mark" title="This project has notes — FLIP to see them">✎</span>' : ''}${p.due ? `<span class="pdue${p.due < TODAY ? ' over' : ''}" title="Project due date">DUE ${shortDate(p.due)}</span>` : ''}<span class="count">${pd}/${list.length}</span>
           <button class="ghost mv" data-act="up" title="Move project earlier">↑</button><button class="ghost mv" data-act="down" title="Move project later">↓</button>
           <button class="ghost" data-act="flip" title="Flip card: weekly summary">${flipped.has(p.id) ? "TASKS" : "FLIP"}</button>
           <button class="ghost pmenu-btn" data-act="menu" title="Project options: rename, pin, complete, remove" aria-haspopup="true">⋯</button>
@@ -1249,6 +1376,14 @@
           dt.title = 'Click to change the due date';
           dt.onclick = e => { e.stopPropagation(); detailEdit = t.id; noteEdit = waitEdit = null; render(); };
           txt.appendChild(dt);
+        }
+        const waitFor = !isDone ? blockers(t) : [];
+        if (waitFor.length){
+          const bt = document.createElement('span');
+          bt.className = 'rtag btag'; bt.textContent = '⛓ after ' + oneLine(waitFor[0].text).slice(0, 28) + (waitFor.length > 1 ? ` +${waitFor.length - 1}` : '');
+          bt.title = 'Needs these done first: ' + waitFor.map(x => oneLine(x.text)).join(', ') + ' — click to see the dependency map';
+          bt.onclick = e => { e.stopPropagation(); depPid = t.projectId; setView('deps'); };
+          txt.appendChild(bt);
         }
         if (t.startOn && t.startOn > TODAY && !isDone){
           const stg = document.createElement('span');
@@ -1522,6 +1657,7 @@
 
     document.getElementById('fcount').textContent = filtering() ? `${matchCount} matching` : '';
     renderToday();
+    renderView();
 
     // completed projects
     const comp = state.projects.filter(p => p.completed && !p.archived).sort((a, b) => (b.completed.at || '').localeCompare(a.completed.at || ''));
@@ -1604,13 +1740,7 @@
       b.querySelector('.ts-text').textContent = oneLine(it.t.text);
       b.querySelector('.ts-why').textContent = it.why;
       b.title = 'Show this task';
-      b.onclick = () => {
-        week = THIS_WEEK; filterQ = ''; filterF = 'all'; document.getElementById('search').value = '';
-        document.querySelectorAll('#chips button').forEach(c => c.classList.toggle('on', c.dataset.f === 'all'));
-        flipped.delete(it.p.id); render();
-        const li = document.querySelector(`li[data-tid="${it.t.id}"]`);
-        if (li){ li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 1600); }
-      };
+      b.onclick = () => jumpToTask(it.t);
       wrap.appendChild(b);
     });
   }
@@ -1634,6 +1764,8 @@
       if (on) p.pinned = true;
       save(); render(); toast(on ? `"${p.name}" pinned to the first column` : `"${p.name}" unpinned`);
     });
+    item(p.due ? `📅 Due ${shortDate(p.due)} — change…` : '📅 Set due date…', 'Show this project on the Calendar', () => setProjectDue(p));
+    item('⛓ Dependency map', 'See the order tasks have to be done in', () => { depPid = p.id; setView('deps'); });
     item('✓ Mark project complete', 'Archive this project with its history', () => {
       p.completed = { at: TODAY }; delete p.pinned; flipped.delete(p.id);
       save(); render(); toast(`"${p.name}" completed — find it under Completed projects`);
@@ -1647,6 +1779,465 @@
     m.style.left = left + 'px'; m.style.top = (r.bottom + window.scrollY + 4) + 'px';
     openMenu = m;
     const first = m.querySelector('button'); if (first) first.focus();
+  }
+
+
+  // =====================================================================
+  // ---------- Tabs: Projects · Dependencies · Calendar · Resources ----------
+  // =====================================================================
+  const VIEW_KEY = 'weekly-todo-view', DEP_KEY = 'weekly-todo-dep-project';
+  let view = 'projects'; try { view = localStorage.getItem(VIEW_KEY) || 'projects'; } catch(_){}
+  if (!['projects', 'deps', 'cal', 'res'].includes(view)) view = 'projects';
+  let depPid = null; try { depPid = localStorage.getItem(DEP_KEY); } catch(_){}
+  let calMonth = TODAY.slice(0, 7);          // 'YYYY-MM'
+  let resQ = '', resCat = '', resEdit = null; // resource search, category, id being edited ('new' for a new one)
+  const escH = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function setView(v){
+    view = v; try { localStorage.setItem(VIEW_KEY, v); } catch(_){}
+    if (depPid) try { localStorage.setItem(DEP_KEY, depPid); } catch(_){}
+    closeProjMenu();
+    render(); window.scrollTo({ top: 0 });
+  }
+  function renderView(){
+    document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    ['projects', 'deps', 'cal', 'res'].forEach(v => { document.getElementById('view-' + v).hidden = v !== view; });
+    document.body.dataset.view = view;
+    if (view === 'deps') renderDeps();
+    else if (view === 'cal') renderCal();
+    else if (view === 'res') renderRes();
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+  // show a task on the Projects board (switching week and tab as needed)
+  function jumpToTask(t){
+    const p = projById(t.projectId);
+    if (!p || !onBoard(p)){ toast('That task\'s project is not on the board'); return; }
+    let w = THIS_WEEK;
+    if (t.doneWeek && t.doneWeek < THIS_WEEK) w = t.doneWeek;
+    else if (t.startOn && startWeek(t) > THIS_WEEK) w = startWeek(t);
+    else if (t.createdWeek > THIS_WEEK) w = t.createdWeek;
+    week = w; filterQ = ''; filterF = 'all'; document.getElementById('search').value = '';
+    document.querySelectorAll('#chips button').forEach(c => c.classList.toggle('on', c.dataset.f === 'all'));
+    flipped.delete(p.id); folded.delete(p.id);
+    view = 'projects'; try { localStorage.setItem(VIEW_KEY, view); } catch(_){}
+    render();
+    const li = document.querySelector(`li[data-tid="${t.id}"]`);
+    if (li){ li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 1600); }
+  }
+  function jumpToProject(p){
+    view = 'projects'; try { localStorage.setItem(VIEW_KEY, view); } catch(_){}
+    flipped.delete(p.id); folded.delete(p.id); render();
+    const c = [...document.querySelectorAll('#grid section.proj')].find(x => x.dataset.pid === p.id);
+    if (c){ c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1600); }
+  }
+
+  function setProjectDue(p){
+    openPanel(`Due date · ${p.name}`, body => {
+      body.innerHTML = '<p class="mtext">The project shows on the Calendar on this day, and on its card.</p><div class="mrow"><input type="date" class="pdate"><button class="primary" data-a="save">Save</button>' + (p.due ? '<button class="ghost" data-a="clear">Clear</button>' : '') + '</div>';
+      const d = body.querySelector('.pdate'); d.value = p.due || '';
+      body.querySelector('[data-a="save"]').onclick = () => { if (d.value) p.due = d.value; else delete p.due; save(); render(); document.getElementById('panelModal').hidden = true; toast(p.due ? `"${p.name}" due ${shortDate(p.due)}` : 'Due date cleared'); };
+      const c = body.querySelector('[data-a="clear"]'); if (c) c.onclick = () => { delete p.due; save(); render(); document.getElementById('panelModal').hidden = true; toast('Due date cleared'); };
+      d.focus();
+    });
+  }
+
+  // ---------- dependencies ----------
+  // t.after = [ids of tasks that must be done before t]
+  const taskById = id => state.tasks.find(x => x.id === id);
+  const depsOf = t => (t.after || []).map(taskById).filter(Boolean);
+  const blockers = t => depsOf(t).filter(d => !d.doneWeek);
+  function reaches(from, target, seen = new Set()){   // does `from` (transitively) wait for `target`?
+    if (from.id === target.id) return true;
+    if (seen.has(from.id)) return false; seen.add(from.id);
+    return depsOf(from).some(d => reaches(d, target, seen));
+  }
+  function addLink(before, after){
+    if (before.id === after.id) return 'A task can\'t wait for itself';
+    if ((after.after || []).includes(before.id)) return 'That link already exists';
+    if (reaches(before, after)) return 'That would make a loop — "' + oneLine(before.text) + '" already waits for "' + oneLine(after.text) + '"';
+    after.after = (after.after || []).concat(before.id); save(); return null;
+  }
+  function removeLink(before, after){
+    after.after = (after.after || []).filter(id => id !== before.id); if (!after.after.length) delete after.after; save();
+  }
+  function depTasks(p){
+    const inc = new Map();
+    state.tasks.filter(t => t.projectId === p.id && (!t.doneWeek || t.doneWeek >= THIS_WEEK)).forEach(t => inc.set(t.id, t));
+    [...inc.values()].forEach(t => depsOf(t).forEach(d => { if (d.projectId === p.id) inc.set(d.id, d); }));
+    return [...inc.values()].sort((a, b) => a.order - b.order);
+  }
+  function wrapLabel(text, max, lines){
+    const words = oneLine(text).toUpperCase().split(/\s+/).filter(Boolean), out = [];
+    let cur = '';
+    for (const w0 of words){
+      let w = w0;
+      while (w.length > max){ if (cur){ out.push(cur); cur = ''; } out.push(w.slice(0, max)); w = w.slice(max); }
+      if (!cur) cur = w; else if ((cur + ' ' + w).length <= max) cur += ' ' + w; else { out.push(cur); cur = w; }
+    }
+    if (cur) out.push(cur);
+    if (out.length > lines){ out.length = lines; out[lines - 1] = out[lines - 1].slice(0, max - 1) + '…'; }
+    return out.length ? out : ['(UNTITLED)'];
+  }
+
+  function renderDeps(){
+    const box = document.getElementById('view-deps');
+    const projs = boardProjects();
+    if (!projs.length){ box.innerHTML = '<div class="emptyview">Add a project on the Projects tab first — then link its tasks here.</div>'; return; }
+    let p = projs.find(x => x.id === depPid) || projs[0]; depPid = p.id;
+    const tasks = depTasks(p);
+    const ids = new Set(tasks.map(t => t.id));
+    // level = longest chain of prerequisites before the task
+    const lvl = new Map();
+    const levelOf = (t, stack = new Set()) => {
+      if (lvl.has(t.id)) return lvl.get(t.id);
+      if (stack.has(t.id)) return 0; stack.add(t.id);
+      const ds = depsOf(t).filter(d => ids.has(d.id));
+      const v = ds.length ? 1 + Math.max(...ds.map(d => levelOf(d, stack))) : 0;
+      stack.delete(t.id); lvl.set(t.id, v); return v;
+    };
+    tasks.forEach(t => levelOf(t));
+    const nCols = tasks.length ? Math.max(...tasks.map(t => lvl.get(t.id))) + 1 : 0;
+    const cols = Array.from({ length: nCols }, () => []);
+    tasks.forEach(t => cols[lvl.get(t.id)].push(t));
+    const isDoneT = t => !!t.doneWeek;
+    const ready = t => !isDoneT(t) && depsOf(t).every(isDoneT);
+    const curStep = cols.findIndex(c => c.some(t => !isDoneT(t)));
+    const dependents = new Map(); tasks.forEach(t => depsOf(t).forEach(d => { if (ids.has(d.id)) (dependents.get(d.id) || dependents.set(d.id, []).get(d.id)).push(t); }));
+    // keep children near their parents: order each column by the average row of its prerequisites
+    const rowOf = new Map();
+    cols.forEach((c, ci) => {
+      if (ci) c.sort((a, b) => {
+        const avg = t => { const r = depsOf(t).filter(d => rowOf.has(d.id)).map(d => rowOf.get(d.id)); return r.length ? r.reduce((x, y) => x + y, 0) / r.length : 1e3; };
+        return avg(a) - avg(b) || a.order - b.order;
+      });
+      c.forEach((t, i) => rowOf.set(t.id, i));
+    });
+
+    // ----- page skeleton -----
+    const opts = projs.map(x => `<option value="${x.id}">${escH(x.name)}</option>`).join('');
+    const topts = tasks.filter(t => !isDoneT(t) || true).map(t => `<option value="${t.id}">${escH(oneLine(t.text).slice(0, 60))}</option>`).join('');
+    const d = parse(TODAY);
+    const mon = d.toLocaleDateString(undefined, { month: 'short' }).toUpperCase().replace('.', '');
+    box.innerHTML = `
+      <div class="depbar">
+        <label class="waitdate">Project <select id="depProj">${opts}</select></label>
+        <span class="depadd">${tasks.length > 1 ? `<select id="depA" aria-label="Task that comes first">${topts}</select><span class="deparrow">must be done before</span><select id="depB" aria-label="Task that waits">${topts}</select><button class="primary" id="depAddBtn">Link</button>` : '<span class="mtext">Add at least two tasks to this project to link them.</span>'}</span>
+      </div>
+      <div class="depsheet">
+        <div class="dephead">
+          <div class="dh-box dh-info"><pre>${escH(('PROJECT ' + p.name.toUpperCase()).slice(0, 26))}\nTASKS   ${tasks.length}\n${mon.padEnd(7)} ${d.getFullYear()}</pre></div>
+          <div class="dh-box dh-title"><div>DEPENDENCY MAP OF<br>${escH(p.name.toUpperCase())}</div></div>
+          <div class="dh-box dh-step"><pre>*~~~~~~~~*\n${tasks.length ? (curStep < 0 ? ' ALL DONE ' : ('STEP ' + (curStep + 1) + ' OF ' + nCols).padStart(10)) : ' NO TASKS '}\n*~~~~~~~~*</pre></div>
+        </div>
+        <div class="depcanvas" id="depCanvas"></div>
+      </div>
+      <div class="deplower">
+        <div class="depcol"><div class="back-label">Order to finish</div><div id="depOrder"></div></div>
+        <div class="depcol"><div class="back-label">Links</div><div id="depLinks"></div></div>
+      </div>`;
+    box.querySelector('#depProj').value = p.id;
+    box.querySelector('#depProj').onchange = e => { depPid = e.target.value; try { localStorage.setItem(DEP_KEY, depPid); } catch(_){} renderDeps(); };
+    const addBtn = box.querySelector('#depAddBtn');
+    if (addBtn){
+      const A = box.querySelector('#depA'), B = box.querySelector('#depB');
+      if (tasks[1]) B.value = tasks[1].id;
+      addBtn.onclick = () => {
+        const err = addLink(taskById(A.value), taskById(B.value));
+        if (err){ toast(err); return; }
+        render(); toast('Linked');
+      };
+    }
+
+    // ----- order list -----
+    const ord = box.querySelector('#depOrder');
+    if (!tasks.length) ord.innerHTML = '<p class="mtext">No tasks this week.</p>';
+    cols.forEach((c, i) => {
+      const g = document.createElement('div'); g.className = 'depstep' + (i === curStep ? ' cur' : '');
+      g.innerHTML = `<div class="ds-h">Step ${i + 1}${c.length > 1 ? ' · can be done in parallel' : ''}${i === curStep ? ' · ← you are here' : ''}</div>`;
+      c.forEach(t => {
+        const r = document.createElement('button'); r.className = 'ds-t' + (isDoneT(t) ? ' done' : '') + (ready(t) ? ' ready' : '');
+        r.textContent = (isDoneT(t) ? '✓ ' : ready(t) ? '▶ ' : '· ') + oneLine(t.text);
+        r.title = isDoneT(t) ? 'Done' : ready(t) ? 'Ready to start — show it on the board' : 'Waiting on earlier steps';
+        r.onclick = () => jumpToTask(t);
+        g.appendChild(r);
+      });
+      ord.appendChild(g);
+    });
+
+    // ----- links list -----
+    const lk = box.querySelector('#depLinks'); let nl = 0;
+    tasks.forEach(t => depsOf(t).filter(x => ids.has(x.id)).forEach(x => {
+      nl++;
+      const r = document.createElement('div'); r.className = 'deplink';
+      r.innerHTML = '<span class="dl-a"></span><span class="dl-arrow">→</span><span class="dl-b"></span><button class="ghost" title="Remove this link">×</button>';
+      r.querySelector('.dl-a').textContent = oneLine(x.text); r.querySelector('.dl-b').textContent = oneLine(t.text);
+      r.querySelector('button').onclick = () => { removeLink(x, t); render(); toast('Link removed — Ctrl+Z to undo'); };
+      lk.appendChild(r);
+    }));
+    if (!nl) lk.innerHTML = '<p class="mtext">No links yet. Pick two tasks above: the first one must be done before the second. Tasks without links can be done any time (step 1).</p>';
+
+    // ----- the diagram (SVG) -----
+    const cv = box.querySelector('#depCanvas');
+    if (!tasks.length){ cv.innerHTML = '<div class="emptyview">No tasks in this project this week.</div>'; return; }
+    const BW = 176, GAP = 84, PITCH = BW + GAP, LH = 15, PADY = 12, SUBH = 24, SUBX = 26, VGAP = 46, TOP = 34, LEFT = 24, SH = 10, MAXC = 21;
+    const geo = new Map(); let maxY = 0;
+    cols.forEach((c, ci) => {
+      let y = TOP;
+      c.forEach(t => {
+        const lines = wrapLabel(t.text, MAXC, 3);
+        const h = lines.length * LH + PADY * 2 - 4;
+        const subs = (t.subtasks || []).slice(0, 6);
+        const g = { x: LEFT + ci * PITCH, y, w: BW, h, lines, subs };
+        g.subTop = y + h + 12;
+        const blockH = h + (subs.length ? 12 + subs.length * SUBH : 0);
+        geo.set(t.id, g); y += blockH + VGAP; maxY = Math.max(maxY, y);
+      });
+    });
+    const finX = LEFT + nCols * PITCH + 20, finW = 150, finH = 52;
+    const sinks = tasks.filter(t => !(dependents.get(t.id) || []).length);
+    const sinkYs = sinks.map(t => { const g = geo.get(t.id); return g.y + g.h / 2; });
+    const finY = Math.max(TOP, Math.round((Math.min(...sinkYs) + Math.max(...sinkYs)) / 2 - finH / 2));
+    const W = finX + finW + 30, H = Math.max(maxY, finY + finH + 40) + 10;
+    const parts = [];
+    parts.push(`<defs>
+      <pattern id="dgDots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" style="fill:var(--dot)"/><circle cx="3" cy="3" r=".8" style="fill:var(--dot)"/></pattern>
+      <marker id="dgSolid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--line)"/></marker>
+      <marker id="dgOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L9 5 L1 9 z" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/></marker>
+    </defs>`);
+    // step captions (free-floating, no box)
+    cols.forEach((c, ci) => parts.push(`<text class="dg-cap" x="${LEFT + ci * PITCH}" y="18">STEP ${ci + 1}${ci === curStep ? '  ◂' : ''}</text>`));
+    // edges first, so they run under the boxes.
+    // Next-step links bend in the gap before the target; links that skip steps (and early
+    // last-steps heading to FINISH) drop into their own lane along the bottom so they never cross a box.
+    const L = [];
+    const laneBase = maxY - VGAP + 22; let lanes = 0;
+    const gapX = (ci, off) => LEFT + ci * PITCH - GAP / 2 + off;
+    tasks.forEach(t => {
+      const g = geo.get(t.id), tl = lvl.get(t.id), row = rowOf.get(t.id);
+      const y2 = g.y + g.h / 2, x2 = g.x - 2, mx = gapX(tl, ((row % 3) - 1) * 9);
+      depsOf(t).filter(x => ids.has(x.id)).forEach(x => {
+        const s0 = geo.get(x.id), sl = lvl.get(x.id);
+        const x1 = s0.x + s0.w, y1 = s0.y + s0.h / 2;
+        let pth;
+        if (tl - sl === 1) pth = Math.abs(y1 - y2) < 1 ? `M${x1} ${y1} H${x2}` : `M${x1} ${y1} H${mx} V${y2} H${x2}`;
+        else { const ly = laneBase + lanes++ * 9; pth = `M${x1} ${y1} H${x1 + 18 + (lanes % 3) * 4} V${ly} H${mx} V${y2} H${x2}`; }
+        L.push(`<path class="dg-line${isDoneT(x) ? ' met' : ''}" d="${pth}" marker-end="url(#dgSolid)"/>`);
+      });
+    });
+    // last steps merge on one bus into the FINISH box
+    const busX = finX - 40, fy = finY + finH / 2, busYs = [fy];
+    sinks.forEach(t => {
+      const g = geo.get(t.id), y = g.y + g.h / 2, sl = lvl.get(t.id);
+      if (sl === nCols - 1){ L.push(`<path class="dg-line" d="M${g.x + g.w} ${y} H${busX}"/>`); busYs.push(y); }
+      else { const ly = laneBase + lanes++ * 9; L.push(`<path class="dg-line" d="M${g.x + g.w} ${y} H${g.x + g.w + 18 + (lanes % 3) * 4} V${ly} H${busX}"/>`); busYs.push(ly); }
+    });
+    if (sinks.length) L.push(`<path class="dg-line" d="M${busX} ${Math.min(...busYs)} V${Math.max(...busYs)}"/><path class="dg-line" d="M${busX} ${fy} H${finX - 2}" marker-end="url(#dgSolid)"/>`);
+    if (lanes) L.push(`<text class="dg-cap lane" x="${LEFT + 4}" y="${laneBase + lanes * 9 + 14}">LONG LINKS ↺</text>`);
+    parts.push(L.join(''));
+    const Hfinal = Math.max(H, laneBase + lanes * 9 + 26);
+    // subtask stacks: bracket line with open arrowheads into each stacked box
+    tasks.forEach(t => {
+      const g = geo.get(t.id); if (!g.subs.length) return;
+      const bx = g.x + 12, sx = g.x + SUBX, sw = g.w - SUBX + 12;
+      const lastMid = g.subTop + (g.subs.length - 1) * SUBH + SUBH / 2;
+      parts.push(`<path class="dg-line" d="M${bx} ${g.y + g.h} V${lastMid}"/>`);
+      parts.push(`<rect class="dg-shadow" x="${sx + SH}" y="${g.subTop + SH}" width="${sw}" height="${g.subs.length * SUBH}"/>`);
+      g.subs.forEach((st, i) => {
+        const y = g.subTop + i * SUBH;
+        parts.push(`<path class="dg-line" d="M${bx} ${y + SUBH / 2} H${sx - 1}" marker-end="url(#dgOpen)"/>`);
+        parts.push(`<rect class="dg-box sub" x="${sx}" y="${y}" width="${sw}" height="${SUBH}"/>`);
+        parts.push(`<text class="dg-sub${st.done ? ' done' : ''}" x="${sx + sw / 2}" y="${y + SUBH / 2 + 4}">${escH(wrapLabel(st.text, 21, 1)[0])}</text>`);
+      });
+    });
+    // boxes with dithered shadows
+    tasks.forEach(t => {
+      const g = geo.get(t.id);
+      const cls = isDoneT(t) ? ' done' : ready(t) ? ' ready' : '';
+      parts.push(`<g class="dg-node${cls}" data-tid="${t.id}" tabindex="0" role="button"><title>${escH(oneLine(t.text))} — ${isDoneT(t) ? 'done' : ready(t) ? 'ready to start' : 'waiting on earlier steps'} (click to show on the board)</title>`);
+      parts.push(`<rect class="dg-shadow" x="${g.x + SH}" y="${g.y + SH}" width="${g.w}" height="${g.h}"/>`);
+      parts.push(`<rect class="dg-box" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/>`);
+      g.lines.forEach((ln, i) => parts.push(`<text class="dg-label" x="${g.x + g.w / 2}" y="${g.y + PADY + 7 + i * LH}">${escH(ln)}</text>`));
+      if (isDoneT(t)) parts.push(`<line class="dg-strike" x1="${g.x + 10}" y1="${g.y + g.h / 2}" x2="${g.x + g.w - 10}" y2="${g.y + g.h / 2}"/>`);
+      const tag = isDoneT(t) ? 'DONE' : ready(t) ? 'READY' : isWaiting(t, THIS_WEEK) ? 'WAITING' : t.due ? 'DUE ' + shortDate(t.due).toUpperCase() : '';
+      if (tag) parts.push(`<text class="dg-tag" x="${g.x}" y="${g.y - 5}">${escH(tag)}</text>`);
+      parts.push('</g>');
+    });
+    // finish box (double border, like the title box)
+    parts.push(`<rect class="dg-shadow" x="${finX + SH}" y="${finY + SH}" width="${finW}" height="${finH}"/>`);
+    parts.push(`<rect class="dg-box" x="${finX}" y="${finY}" width="${finW}" height="${finH}"/><rect class="dg-box inner" x="${finX + 4}" y="${finY + 4}" width="${finW - 8}" height="${finH - 8}"/>`);
+    const fl = wrapLabel(p.name, 16, 1)[0];
+    parts.push(`<text class="dg-label" x="${finX + finW / 2}" y="${finY + 22}">${curStep < 0 ? '✓ ' : ''}FINISH</text><text class="dg-label" x="${finX + finW / 2}" y="${finY + 38}">${escH(fl)}</text>`);
+    cv.innerHTML = `<svg class="depsvg" viewBox="0 0 ${W} ${Hfinal}" width="${W}" height="${Hfinal}" style="min-width:${Math.round(W * 0.7)}px" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+    cv.querySelectorAll('.dg-node').forEach(n => {
+      const t = taskById(n.dataset.tid);
+      n.onclick = () => jumpToTask(t);
+      n.onkeydown = e => { if (e.key === 'Enter') jumpToTask(t); };
+    });
+  }
+
+  // ---------- calendar ----------
+  function renderCal(){
+    const box = document.getElementById('view-cal');
+    const [Y, M] = calMonth.split('-').map(Number);
+    const first = new Date(Y, M - 1, 1);
+    const start = mondayOf(first);
+    const label = first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    // collect items by date
+    const items = {};
+    const add = (date, it) => { (items[date] = items[date] || []).push(it); };
+    state.projects.filter(p => !p.archived).forEach(p => { if (p.due) add(p.due, { kind: 'proj', p, sort: 0 }); });
+    state.tasks.forEach(t => {
+      const p = projById(t.projectId); if (!p || p.archived) return;
+      if (t.due) add(t.due, { kind: 'due', p, t, sort: 1 });
+      if (t.startOn && !t.doneWeek) add(t.startOn, { kind: 'start', p, t, sort: 2 });
+    });
+    Object.values(items).forEach(a => a.sort((x, y) => x.sort - y.sort || ((y.t && y.t.priority || 0) - (x.t && x.t.priority || 0))));
+    const count = Object.keys(items).filter(k => k.startsWith(calMonth)).reduce((n, k) => n + items[k].length, 0);
+    box.innerHTML = `
+      <div class="calbar">
+        <button id="calPrev" title="Previous month (←)">‹</button>
+        <div class="cal-label">${escH(label)}</div>
+        <button id="calNext" title="Next month (→)">›</button>
+        <button id="calToday">This month</button>
+        <span class="cal-key"><span class="ck">◆ project due</span><span class="ck">● task due</span><span class="ck">💤 starts</span></span>
+      </div>
+      <div class="calgrid" id="calGrid"></div>
+      <div class="calagenda" id="calAgenda"></div>
+      ${count ? '' : '<p class="mtext calhint">Nothing dated this month. Set a task\'s due date or start date in its ⋯ menu, and a project\'s due date in the project\'s ⋯ menu.</p>'}`;
+    box.querySelector('#calPrev').onclick = () => { calMonth = key(new Date(Y, M - 2, 1)).slice(0, 7); renderCal(); };
+    box.querySelector('#calNext').onclick = () => { calMonth = key(new Date(Y, M, 1)).slice(0, 7); renderCal(); };
+    box.querySelector('#calToday').onclick = () => { calMonth = TODAY.slice(0, 7); renderCal(); };
+    const gridEl = box.querySelector('#calGrid'), ag = box.querySelector('#calAgenda');
+    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(n => { const h = document.createElement('div'); h.className = 'cal-dow'; h.textContent = n; gridEl.appendChild(h); });
+    const mkItem = it => {
+      const b = document.createElement('button');
+      const done = it.t && it.t.doneWeek;
+      b.className = 'cal-it k-' + it.kind + (done ? ' done' : '') + (it.kind === 'due' && !done && it.t.due < TODAY ? ' over' : '');
+      b.style.setProperty('--c', it.p.color);
+      if (it.kind === 'proj'){ b.textContent = '◆ ' + it.p.name; b.title = `${it.p.name} — project due`; b.onclick = () => jumpToProject(it.p); }
+      else { b.textContent = (it.kind === 'start' ? '💤 ' : '') + oneLine(it.t.text); b.title = `${it.p.name} · ${oneLine(it.t.text)}${it.kind === 'start' ? ' — starts' : done ? ' — done' : ' — due'}`; b.onclick = () => jumpToTask(it.t); }
+      return b;
+    };
+    for (let i = 0; i < 42; i++){
+      const dt = addDays(key(start), i), dd = parse(dt);
+      if (i >= 35 && dt.slice(0, 7) !== calMonth) break;
+      const c = document.createElement('div');
+      c.className = 'cal-cell' + (dt.slice(0, 7) !== calMonth ? ' other' : '') + (dt === TODAY ? ' today' : '') + (dd.getDay() === 0 || dd.getDay() === 6 ? ' wkend' : '');
+      c.innerHTML = `<div class="cal-num">${dd.getDate()}</div>`;
+      const list = items[dt] || [];
+      list.slice(0, 4).forEach(it => c.appendChild(mkItem(it)));
+      if (list.length > 4){ const m = document.createElement('div'); m.className = 'cal-more'; m.textContent = `+${list.length - 4} more`; m.title = list.slice(4).map(it => it.t ? oneLine(it.t.text) : it.p.name).join('\n'); c.appendChild(m); }
+      gridEl.appendChild(c);
+    }
+    // phone agenda: only days with something on them
+    Object.keys(items).filter(k => k.startsWith(calMonth)).sort().forEach(dt => {
+      const g = document.createElement('div'); g.className = 'ag-day' + (dt === TODAY ? ' today' : '');
+      g.innerHTML = `<div class="ag-date">${escH(parse(dt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))}</div>`;
+      items[dt].forEach(it => g.appendChild(mkItem(it)));
+      ag.appendChild(g);
+    });
+  }
+
+  // ---------- resources ----------
+  function linkify(text){
+    return escH(text).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+  function resText(r){ return `${r.title}${r.cat ? ' [' + r.cat + ']' : ''}\n${'-'.repeat(Math.min(60, r.title.length))}\n${r.body || ''}`.trim(); }
+  function renderRes(){
+    const box = document.getElementById('view-res');
+    const all = state.resources;
+    const cats = [...new Set(all.map(r => (r.cat || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    if (resCat && !cats.includes(resCat)) resCat = '';
+    const q = resQ.trim().toLowerCase();
+    const shown = all.filter(r => (!resCat || r.cat === resCat) && (!q || (r.title + ' ' + (r.cat || '') + ' ' + (r.body || '')).toLowerCase().includes(q)))
+      .sort((a, b) => (a.cat || '~').localeCompare(b.cat || '~') || a.title.localeCompare(b.title));
+    const hadFocus = document.activeElement && document.activeElement.id === 'resSearch';
+    box.innerHTML = `
+      <div class="resbar">
+        <label class="searchbox" title="Search titles, categories and instructions">
+          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12.6" y1="12.6" x2="17.5" y2="17.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+          <input type="text" id="resSearch" placeholder="Search resources" autocomplete="off" aria-label="Search resources">
+        </label>
+        <button class="primary" id="resNew">+ New resource</button>
+      </div>
+      ${cats.length ? `<div class="chips reschips"><button data-c="" class="${resCat ? '' : 'on'}">All</button>${cats.map(c => `<button data-c="${escH(c)}" class="${resCat === c ? 'on' : ''}">${escH(c)}</button>`).join('')}</div>` : ''}
+      <div class="resgrid" id="resGrid"></div>
+      <div class="resfoot">
+        <button id="resCopyAll" title="Copy every resource as plain text">Copy all as text</button>
+        <button id="resExport" title="Save your resources as a file to send to the team">Share file</button>
+        <button id="resImport" title="Add resources from a file a teammate sent you">Add from file</button>
+        <input type="file" id="resFile" accept="application/json" hidden>
+        <span class="mtext">Resources sync with your account. To share with the team, send them the file — they use "Add from file".</span>
+      </div>`;
+    const si = box.querySelector('#resSearch'); si.value = resQ;
+    si.oninput = () => { resQ = si.value; renderRes(); };
+    if (hadFocus){ si.focus(); si.setSelectionRange(si.value.length, si.value.length); }
+    box.querySelectorAll('.reschips button').forEach(b => b.onclick = () => { resCat = b.dataset.c; renderRes(); });
+    box.querySelector('#resNew').onclick = () => { resEdit = 'new'; renderRes(); };
+    box.querySelector('#resCopyAll').onclick = e => { if (!all.length){ toast('No resources yet'); return; } copyText(all.map(resText).join('\n\n========================================\n\n'), e.currentTarget); };
+    box.querySelector('#resExport').onclick = () => {
+      if (!all.length){ toast('No resources yet'); return; }
+      const blob = new Blob([JSON.stringify({ type: 'weekly-todo-resources', v: 1, resources: all.map(({ title, cat, body }) => ({ title, cat, body })) }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `team-resources-${TODAY}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+    const rf = box.querySelector('#resFile');
+    box.querySelector('#resImport').onclick = () => rf.click();
+    rf.onchange = () => {
+      const f = rf.files[0]; if (!f) return;
+      f.text().then(txt => {
+        let data; try { data = JSON.parse(txt); } catch(_){ toast('That file isn\'t a resources file'); return; }
+        const list = Array.isArray(data) ? data : (data.resources || []);
+        let added = 0, skipped = 0;
+        list.forEach(r => {
+          if (!r || !r.title) return;
+          if (state.resources.some(x => x.title.trim().toLowerCase() === String(r.title).trim().toLowerCase() && (x.body || '') === (r.body || ''))){ skipped++; return; }
+          state.resources.push({ id: uid(), title: String(r.title).slice(0, 200), cat: String(r.cat || '').slice(0, 60), body: String(r.body || ''), at: TODAY }); added++;
+        });
+        save(); render(); toast(`Added ${added} resource${added === 1 ? '' : 's'}${skipped ? ` (${skipped} already here)` : ''}`);
+      });
+    };
+    const gridEl = box.querySelector('#resGrid');
+    const editor = r => {
+      const c = document.createElement('div'); c.className = 'rescard editing';
+      c.innerHTML = `<input type="text" class="re-title" placeholder="Title — e.g. How to launch a WI in MasterControl" maxlength="200">
+        <input type="text" class="re-cat" placeholder="Category — e.g. MasterControl, Validation, Change control" list="resCats" maxlength="60">
+        <datalist id="resCats">${cats.map(x => `<option value="${escH(x)}">`).join('')}</datalist>
+        <textarea class="re-body" rows="10" placeholder="Steps or instructions. One step per line, e.g.&#10;1. Open MasterControl → Documents&#10;2. …&#10;Links like https://… become clickable."></textarea>
+        <div class="editbar"><button class="primary" data-a="save">Save</button><button data-a="cancel">Cancel</button></div>`;
+      const ti = c.querySelector('.re-title'), ca = c.querySelector('.re-cat'), bo = c.querySelector('.re-body');
+      if (r){ ti.value = r.title; ca.value = r.cat || ''; bo.value = r.body || ''; }
+      c.querySelector('[data-a="save"]').onclick = () => {
+        const title = ti.value.trim(); if (!title){ ti.focus(); toast('Give it a title'); return; }
+        if (r){ r.title = title; r.cat = ca.value.trim(); r.body = bo.value.replace(/\s+$/, ''); r.at = TODAY; }
+        else state.resources.push({ id: uid(), title, cat: ca.value.trim(), body: bo.value.replace(/\s+$/, ''), at: TODAY });
+        resEdit = null; save(); render(); toast(r ? 'Saved' : 'Resource added');
+      };
+      c.querySelector('[data-a="cancel"]').onclick = () => { resEdit = null; renderRes(); };
+      c.addEventListener('keydown', e => { if (e.key === 'Escape'){ resEdit = null; renderRes(); } if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) c.querySelector('[data-a="save"]').click(); });
+      setTimeout(() => ti.focus(), 0);
+      return c;
+    };
+    if (resEdit === 'new') gridEl.appendChild(editor(null));
+    shown.forEach(r => {
+      if (resEdit === r.id){ gridEl.appendChild(editor(r)); return; }
+      const c = document.createElement('div'); c.className = 'rescard';
+      c.innerHTML = `<div class="rc-head"><h3></h3>${r.cat ? '<span class="rc-cat"></span>' : ''}</div><div class="rc-body"></div>
+        <div class="rc-acts"><button class="ghost" data-a="edit">Edit</button><button class="ghost" data-a="copy">Copy</button><button class="ghost" data-a="del">Delete</button><span class="rc-date">updated ${escH(shortDate(r.at || TODAY))}</span></div>`;
+      c.querySelector('h3').textContent = r.title;
+      if (r.cat) c.querySelector('.rc-cat').textContent = r.cat;
+      c.querySelector('.rc-body').innerHTML = r.body ? linkify(r.body) : '<span class="mtext">No instructions yet — Edit to add steps.</span>';
+      c.querySelector('[data-a="edit"]').onclick = () => { resEdit = r.id; renderRes(); };
+      c.querySelector('[data-a="copy"]').onclick = e => copyText(resText(r), e.currentTarget);
+      c.querySelector('[data-a="del"]').onclick = () => { state.resources = state.resources.filter(x => x.id !== r.id); save(); render(); toast(`"${r.title}" deleted — Undo brings it back`); };
+      c.querySelector('h3').ondblclick = () => { resEdit = r.id; renderRes(); };
+      gridEl.appendChild(c);
+    });
+    if (!shown.length && resEdit !== 'new'){
+      const e = document.createElement('div'); e.className = 'emptyview';
+      e.innerHTML = all.length ? 'No resources match.' : 'No resources yet. Use <b>+ New resource</b> to write down a how-to the team keeps asking about — for example <i>How to launch a WI</i> or <i>How to open a CCP</i>.';
+      gridEl.appendChild(e);
+    }
   }
 
   // ---------- completed project history ----------
@@ -1914,6 +2505,16 @@
     if (typing) return;
     if (!document.getElementById('panelModal').hidden || !document.getElementById('syncModal').hidden) return;
     const focusAdd = i => { const c = document.querySelectorAll('#grid section.proj:not(.flipped):not(.folded)')[i]; const inp = c && c.querySelector('.add input'); if (inp){ e.preventDefault(); inp.focus(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
+    const toBoard = () => { if (view !== 'projects') setView('projects'); };
+    if (e.key === '[' || e.key === ']'){
+      const vs = ['projects', 'deps', 'cal', 'res'];
+      setView(vs[(vs.indexOf(view) + (e.key === ']' ? 1 : 3)) % 4]); return;
+    }
+    if (view === 'cal' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){
+      const [Y, M] = calMonth.split('-').map(Number);
+      calMonth = key(new Date(Y, M - 1 + (e.key === 'ArrowRight' ? 1 : -1), 1)).slice(0, 7); renderCal(); return;
+    }
+    if (['n', 'N', '/', 'h', 't', 'ArrowLeft', 'ArrowRight'].includes(e.key) || /^[1-9]$/.test(e.key)) toBoard();
     switch (e.key){
       case 'n': focusAdd(0); break;
       case 'N': e.preventDefault(); document.getElementById('newProj').focus(); break;
@@ -2499,10 +3100,16 @@
           '<b>♪ List</b> opens the playlist: paste YouTube links (they play in a browser tab) or add your own music files (they play right here).',
           'The bars follow the music for your own files. For YouTube, press <b>SYNC</b> and share that tab with “Share tab audio” ticked (Edge/Chrome on a computer).'
         ]) +
+        sec('Tabs', [
+          '<b>Projects</b> is the weekly board. The other tabs use the same data, so changes show everywhere.',
+          '<b>Dependencies</b>: pick a project, then link two tasks — the first <i>must be done before</i> the second. The map lays tasks out in steps from left to right: solid arrows mean "do this first", open arrows point to subtasks, and every last step runs into <b>FINISH</b>. Bold boxes are ready to start, dashed boxes are done. Below the map: the order to finish and the list of links (× removes one). Blocked tasks show <b>⛓ after …</b> on the board.',
+          '<b>Calendar</b>: a month view of task due dates (●), project due dates (◆ — set in the project\'s ⋯ menu) and snoozed start dates (💤). Click anything to jump to it. On a phone it shows a list of dated days.',
+          '<b>Resources</b>: how-to notes for the team, like how to launch a WI or a CCP. Give each a title, a category and steps; links become clickable. <b>Share file</b> saves them to send to teammates, who use <b>Add from file</b>.'
+        ]) +
         sec('Keyboard shortcuts', [
           '<b>N</b> new task (first project) · <b>1–9</b> new task in that project · <b>Shift+N</b> new project',
           '<b>/</b> search · <b>H</b> hide/show done · <b>R</b> weekly review · <b>?</b> this guide',
-          '<b>T</b> this week · <b>← →</b> previous / next week · <b>Ctrl+Z</b> undo · <b>Esc</b> close or cancel',
+          '<b>T</b> this week · <b>← →</b> previous / next week (month on the Calendar) · <b>[ ]</b> previous / next tab · <b>Ctrl+Z</b> undo · <b>Esc</b> close or cancel',
           'Shortcuts work when you\'re not typing in a box.'
         ]) +
         '<p class="mtext" style="margin-top:10px">This guide is for ' + document.getElementById('appVer').textContent + '.</p>';
