@@ -758,6 +758,15 @@
   .rescard::after{content:"";position:absolute;inset:12px -12px -12px 12px;z-index:-1;pointer-events:none;opacity:var(--dot-op);
     background:radial-gradient(circle, var(--dot) 0.8px, transparent 1.05px) 0 0 / 4px 4px, radial-gradient(circle, var(--dot) 0.8px, transparent 1.05px) 2px 2px / 4px 4px}
   .rc-head{display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:8px}
+  .rc-grip{cursor:grab;color:var(--muted);font-size:13px;flex:none;user-select:none}
+  .rc-head{cursor:grab}
+  .rescard.dragging{opacity:.4}
+  .rescard.drop-before{box-shadow:-4px 0 0 0 var(--ink)}
+  .rescard.drop-after{box-shadow:4px 0 0 0 var(--ink)}
+  .rescard.drop-before.v{box-shadow:0 -4px 0 0 var(--ink)}
+  .rescard.drop-after.v{box-shadow:0 4px 0 0 var(--ink)}
+  .rc-mv{padding:2px 5px !important}
+  .rc-mv:disabled{opacity:.3;cursor:default}
   .rc-head h3{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;flex:1;min-width:0;overflow-wrap:anywhere}
   .rc-cat{font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);padding:1px 5px;white-space:nowrap}
   .rc-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
@@ -787,7 +796,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.31</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.32</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -2144,14 +2153,36 @@
     return escH(text).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   }
   function resText(r){ return `${r.title}${r.cat ? ' [' + r.cat + ']' : ''}\n${'-'.repeat(Math.min(60, r.title.length))}\n${r.body || ''}`.trim(); }
+  let dragRes = null;
+  const nextResOrder = () => state.resources.reduce((m, r) => Math.max(m, typeof r.order === 'number' ? r.order : -1), -1) + 1;
+  // drop before or after the card under the pointer: by left/right half in a multi-column grid, top/bottom half in one column
+  function resDropBefore(card, e, gridEl){
+    const r = card.getBoundingClientRect();
+    const oneCol = r.width > gridEl.getBoundingClientRect().width * 0.6;
+    return oneCol ? e.clientY < r.top + r.height / 2 : e.clientX < r.left + r.width / 2;
+  }
+  function moveRes(id, targetId, before){
+    const list = state.resources.slice().sort((a, b) => a.order - b.order);
+    const item = list.find(x => x.id === id); if (!item) return;
+    list.splice(list.indexOf(item), 1);
+    const ti = list.findIndex(x => x.id === targetId);
+    list.splice(before ? ti : ti + 1, 0, item);
+    list.forEach((x, i) => x.order = i);
+    save(); render();
+  }
   function renderRes(){
     const box = document.getElementById('view-res');
     const all = state.resources;
     const cats = [...new Set(all.map(r => (r.cat || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     if (resCat && !cats.includes(resCat)) resCat = '';
     const q = resQ.trim().toLowerCase();
+    // manual order (drag to rearrange); older lists get their first order from category + title
+    if (all.some(r => typeof r.order !== 'number')){
+      all.slice().sort((a, b) => (typeof a.order === 'number' ? a.order : 1e9) - (typeof b.order === 'number' ? b.order : 1e9) || (a.cat || '~').localeCompare(b.cat || '~') || a.title.localeCompare(b.title))
+        .forEach((r, i) => r.order = i);
+    }
     const shown = all.filter(r => (!resCat || r.cat === resCat) && (!q || (r.title + ' ' + (r.cat || '') + ' ' + (r.body || '')).toLowerCase().includes(q)))
-      .sort((a, b) => (a.cat || '~').localeCompare(b.cat || '~') || a.title.localeCompare(b.title));
+      .sort((a, b) => a.order - b.order);
     const hadFocus = document.activeElement && document.activeElement.id === 'resSearch';
     box.innerHTML = `
       <div class="resbar">
@@ -2192,7 +2223,7 @@
         list.forEach(r => {
           if (!r || !r.title) return;
           if (state.resources.some(x => x.title.trim().toLowerCase() === String(r.title).trim().toLowerCase() && (x.body || '') === (r.body || ''))){ skipped++; return; }
-          state.resources.push({ id: uid(), title: String(r.title).slice(0, 200), cat: String(r.cat || '').slice(0, 60), body: String(r.body || ''), at: TODAY }); added++;
+          state.resources.push({ id: uid(), title: String(r.title).slice(0, 200), cat: String(r.cat || '').slice(0, 60), body: String(r.body || ''), at: TODAY, order: nextResOrder() }); added++;
         });
         save(); render(); toast(`Added ${added} resource${added === 1 ? '' : 's'}${skipped ? ` (${skipped} already here)` : ''}`);
       });
@@ -2210,7 +2241,7 @@
       c.querySelector('[data-a="save"]').onclick = () => {
         const title = ti.value.trim(); if (!title){ ti.focus(); toast('Give it a title'); return; }
         if (r){ r.title = title; r.cat = ca.value.trim(); r.body = bo.value.replace(/\s+$/, ''); r.at = TODAY; }
-        else state.resources.push({ id: uid(), title, cat: ca.value.trim(), body: bo.value.replace(/\s+$/, ''), at: TODAY });
+        else state.resources.push({ id: uid(), title, cat: ca.value.trim(), body: bo.value.replace(/\s+$/, ''), at: TODAY, order: nextResOrder() });
         resEdit = null; save(); render(); toast(r ? 'Saved' : 'Resource added');
       };
       c.querySelector('[data-a="cancel"]').onclick = () => { resEdit = null; renderRes(); };
@@ -2222,8 +2253,32 @@
     shown.forEach(r => {
       if (resEdit === r.id){ gridEl.appendChild(editor(r)); return; }
       const c = document.createElement('div'); c.className = 'rescard';
-      c.innerHTML = `<div class="rc-head"><h3></h3>${r.cat ? '<span class="rc-cat"></span>' : ''}</div><div class="rc-body"></div>
-        <div class="rc-acts"><button class="ghost" data-a="edit">Edit</button><button class="ghost" data-a="copy">Copy</button><button class="ghost" data-a="del">Delete</button><span class="rc-date">updated ${escH(shortDate(r.at || TODAY))}</span></div>`;
+      c.dataset.rid = r.id;
+      c.innerHTML = `<div class="rc-head"><span class="grip rc-grip" title="Drag to move" aria-hidden="true">⠿</span><h3></h3>${r.cat ? '<span class="rc-cat"></span>' : ''}</div><div class="rc-body"></div>
+        <div class="rc-acts"><button class="ghost" data-a="edit">Edit</button><button class="ghost" data-a="copy">Copy</button><button class="ghost" data-a="del">Delete</button><button class="ghost rc-mv" data-a="up" title="Move earlier">↑</button><button class="ghost rc-mv" data-a="down" title="Move later">↓</button><span class="rc-date">updated ${escH(shortDate(r.at || TODAY))}</span></div>`;
+      // ---- drag to rearrange (grab the ⠿ handle or the title bar) ----
+      const head = c.querySelector('.rc-head');
+      head.addEventListener('mousedown', () => { c.draggable = true; });
+      head.addEventListener('mouseup', () => { c.draggable = false; });
+      c.addEventListener('dragstart', e => { dragRes = r.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', r.title); } catch(_){} });
+      c.addEventListener('dragend', () => { dragRes = null; c.draggable = false; c.classList.remove('dragging'); gridEl.querySelectorAll('.drop-before,.drop-after').forEach(x => x.classList.remove('drop-before', 'drop-after')); });
+      c.addEventListener('dragover', e => {
+        if (!dragRes || dragRes === r.id) return;
+        e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+        const before = resDropBefore(c, e, gridEl);
+        c.classList.toggle('drop-before', before); c.classList.toggle('drop-after', !before);
+        c.classList.toggle('v', c.getBoundingClientRect().width > gridEl.getBoundingClientRect().width * 0.6);
+      });
+      c.addEventListener('dragleave', e => { if (!c.contains(e.relatedTarget)) c.classList.remove('drop-before', 'drop-after'); });
+      c.addEventListener('drop', e => {
+        if (!dragRes || dragRes === r.id) return;
+        e.preventDefault();
+        moveRes(dragRes, r.id, resDropBefore(c, e, gridEl));
+      });
+      c.querySelector('[data-a="up"]').onclick = () => { const i = shown.indexOf(r); if (i > 0) moveRes(r.id, shown[i - 1].id, true); };
+      c.querySelector('[data-a="down"]').onclick = () => { const i = shown.indexOf(r); if (i < shown.length - 1) moveRes(r.id, shown[i + 1].id, false); };
+      if (shown.indexOf(r) === 0) c.querySelector('[data-a="up"]').disabled = true;
+      if (shown.indexOf(r) === shown.length - 1) c.querySelector('[data-a="down"]').disabled = true;
       c.querySelector('h3').textContent = r.title;
       if (r.cat) c.querySelector('.rc-cat').textContent = r.cat;
       c.querySelector('.rc-body').innerHTML = r.body ? linkify(r.body) : '<span class="mtext">No instructions yet — Edit to add steps.</span>';
@@ -3104,7 +3159,7 @@
           '<b>Projects</b> is the weekly board. The other tabs use the same data, so changes show everywhere.',
           '<b>Dependencies</b>: pick a project, then link two tasks — the first <i>must be done before</i> the second. The map lays tasks out in steps from left to right: solid arrows mean "do this first", open arrows point to subtasks, and every last step runs into <b>FINISH</b>. Bold boxes are ready to start, dashed boxes are done. Below the map: the order to finish and the list of links (× removes one). Blocked tasks show <b>⛓ after …</b> on the board.',
           '<b>Calendar</b>: a month view of task due dates (●), project due dates (◆ — set in the project\'s ⋯ menu) and snoozed start dates (💤). Click anything to jump to it. On a phone it shows a list of dated days.',
-          '<b>Resources</b>: how-to notes for the team, like how to launch a WI or a CCP. Give each a title, a category and steps; links become clickable. <b>Share file</b> saves them to send to teammates, who use <b>Add from file</b>.'
+          '<b>Resources</b>: how-to notes for the team, like how to launch a WI or a CCP. Give each a title, a category and steps; links become clickable. Drag a card by its title bar (⠿) to put them in your own order, or use ↑ ↓ on the card. <b>Share file</b> saves them to send to teammates, who use <b>Add from file</b>.'
         ]) +
         sec('Keyboard shortcuts', [
           '<b>N</b> new task (first project) · <b>1–9</b> new task in that project · <b>Shift+N</b> new project',
