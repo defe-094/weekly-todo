@@ -670,7 +670,7 @@
   @media (max-width:760px){ .revrow{flex-wrap:wrap} .revacts{max-width:none;width:100%;justify-content:flex-start} }
 
   /* ---- v1.30: tabs, dependency map, calendar, resources ---- */
-  .tabs{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-top:0;background:var(--card);margin:-1px 0 16px}
+  .tabs{display:flex;flex-wrap:wrap;border:1px solid var(--line);background:var(--card);margin:0 0 16px;position:relative}
   .tabs button{border:0;border-right:1px solid var(--line);padding:9px 18px;font-size:12px;letter-spacing:.12em;background:transparent;color:var(--ink)}
   .tabs button.on{background:var(--ink);color:var(--bg)}
   .tabs button:not(.on):hover{background:var(--accent-soft)}
@@ -787,7 +787,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.30</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.31</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -1980,7 +1980,7 @@
     // ----- the diagram (SVG) -----
     const cv = box.querySelector('#depCanvas');
     if (!tasks.length){ cv.innerHTML = '<div class="emptyview">No tasks in this project this week.</div>'; return; }
-    const BW = 176, GAP = 84, PITCH = BW + GAP, LH = 15, PADY = 12, SUBH = 24, SUBX = 26, VGAP = 46, TOP = 34, LEFT = 24, SH = 10, MAXC = 21;
+    const BW = 176, GAP = 84, PITCH = BW + GAP, LH = 15, PADY = 12, SUBH = 24, SUBX = 26, VGAP = 46, TOP = 34, LEFT = 24, SH = 10, MAXC = 18;
     const geo = new Map(); let maxY = 0;
     cols.forEach((c, ci) => {
       let y = TOP;
@@ -1989,8 +1989,8 @@
         const h = lines.length * LH + PADY * 2 - 4;
         const subs = (t.subtasks || []).slice(0, 6);
         const g = { x: LEFT + ci * PITCH, y, w: BW, h, lines, subs };
-        g.subTop = y + h + 12;
-        const blockH = h + (subs.length ? 12 + subs.length * SUBH : 0);
+        g.subTop = y + h + SH + 16;   // clear the box's dotted shadow before the subtask stack
+        const blockH = h + (subs.length ? SH + 16 + subs.length * SUBH + SH : 0);
         geo.set(t.id, g); y += blockH + VGAP; maxY = Math.max(maxY, y);
       });
     });
@@ -2021,7 +2021,7 @@
         const x1 = s0.x + s0.w, y1 = s0.y + s0.h / 2;
         let pth;
         if (tl - sl === 1) pth = Math.abs(y1 - y2) < 1 ? `M${x1} ${y1} H${x2}` : `M${x1} ${y1} H${mx} V${y2} H${x2}`;
-        else { const ly = laneBase + lanes++ * 9; pth = `M${x1} ${y1} H${x1 + 18 + (lanes % 3) * 4} V${ly} H${mx} V${y2} H${x2}`; }
+        else { const ly = laneBase + lanes++ * 9; pth = `M${x1} ${y1} H${x1 + 25 + (lanes % 2) * 3} V${ly} H${mx} V${y2} H${x2}`; }
         L.push(`<path class="dg-line${isDoneT(x) ? ' met' : ''}" d="${pth}" marker-end="url(#dgSolid)"/>`);
       });
     });
@@ -2030,7 +2030,7 @@
     sinks.forEach(t => {
       const g = geo.get(t.id), y = g.y + g.h / 2, sl = lvl.get(t.id);
       if (sl === nCols - 1){ L.push(`<path class="dg-line" d="M${g.x + g.w} ${y} H${busX}"/>`); busYs.push(y); }
-      else { const ly = laneBase + lanes++ * 9; L.push(`<path class="dg-line" d="M${g.x + g.w} ${y} H${g.x + g.w + 18 + (lanes % 3) * 4} V${ly} H${busX}"/>`); busYs.push(ly); }
+      else { const ly = laneBase + lanes++ * 9; L.push(`<path class="dg-line" d="M${g.x + g.w} ${y} H${g.x + g.w + 25 + (lanes % 2) * 3} V${ly} H${busX}"/>`); busYs.push(ly); }
     });
     if (sinks.length) L.push(`<path class="dg-line" d="M${busX} ${Math.min(...busYs)} V${Math.max(...busYs)}"/><path class="dg-line" d="M${busX} ${fy} H${finX - 2}" marker-end="url(#dgSolid)"/>`);
     if (lanes) L.push(`<text class="dg-cap lane" x="${LEFT + 4}" y="${laneBase + lanes * 9 + 14}">LONG LINKS ↺</text>`);
@@ -2047,7 +2047,7 @@
         const y = g.subTop + i * SUBH;
         parts.push(`<path class="dg-line" d="M${bx} ${y + SUBH / 2} H${sx - 1}" marker-end="url(#dgOpen)"/>`);
         parts.push(`<rect class="dg-box sub" x="${sx}" y="${y}" width="${sw}" height="${SUBH}"/>`);
-        parts.push(`<text class="dg-sub${st.done ? ' done' : ''}" x="${sx + sw / 2}" y="${y + SUBH / 2 + 4}">${escH(wrapLabel(st.text, 21, 1)[0])}</text>`);
+        parts.push(`<text class="dg-sub${st.done ? ' done' : ''}" x="${sx + sw / 2}" y="${y + SUBH / 2 + 4}">${escH(wrapLabel(st.text, 19, 1)[0])}</text>`);
       });
     });
     // boxes with dithered shadows
