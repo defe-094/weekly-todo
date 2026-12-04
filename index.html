@@ -796,7 +796,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.32</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.33</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -860,6 +860,7 @@
       <input type="text" id="search" placeholder="Search" autocomplete="off" aria-label="Search">
     </label>
     <div class="chips" id="chips"><button data-f="all" class="on">All</button><button data-f="high">P4–P5</button><button data-f="waiting">Waiting</button><button data-f="notes">Has notes</button><button data-f="due">Has due date</button><button data-f="repeat">Repeating</button></div>
+    <button class="tog" id="flipAllBtn" title="Flip every project card to its summary side, or back (F)" aria-pressed="false">Flip all</button>
     <button class="tog" id="hideDoneBtn" title="Hide crossed-off tasks (H)" aria-pressed="false">Hide done</button>
     <span class="fcount" id="fcount"></span>
   </div>
@@ -1667,6 +1668,8 @@
     document.getElementById('fcount').textContent = filtering() ? `${matchCount} matching` : '';
     renderToday();
     renderView();
+    { const fb = document.getElementById('flipAllBtn'); const ps = boardProjects(); const on = ps.length > 0 && ps.every(p => flipped.has(p.id));
+      if (fb){ fb.classList.toggle('on', on); fb.setAttribute('aria-pressed', on); fb.textContent = on ? 'Unflip all' : 'Flip all'; } }
 
     // completed projects
     const comp = state.projects.filter(p => p.completed && !p.archived).sort((a, b) => (b.completed.at || '').localeCompare(a.completed.at || ''));
@@ -2550,6 +2553,19 @@
 
   // hide done toggle
   document.getElementById('hideDoneBtn').onclick = () => setHideDone(!hideDone);
+  // flip all: if every card on the board is flipped, turn them all back; otherwise flip them all
+  function flipAll(){
+    const ps = boardProjects(); if (!ps.length) return;
+    const allFlipped = ps.every(p => flipped.has(p.id));
+    const cards = document.querySelectorAll('#grid section.proj');
+    cards.forEach(c => c.classList.add('flipping'));
+    setTimeout(() => {
+      ps.forEach(p => { if (allFlipped) flipped.delete(p.id); else { flipped.add(p.id); folded.delete(p.id); } });
+      render();
+      document.querySelectorAll('#grid section.proj').forEach(c => { c.classList.add('flipping-in'); setTimeout(() => c.classList.remove('flipping-in'), 200); });
+    }, 160);
+  }
+  document.getElementById('flipAllBtn').onclick = flipAll;
   document.getElementById('hideDoneBtn').classList.toggle('on', hideDone);
 
   // ---------- keyboard shortcuts ----------
@@ -2569,7 +2585,7 @@
       const [Y, M] = calMonth.split('-').map(Number);
       calMonth = key(new Date(Y, M - 1 + (e.key === 'ArrowRight' ? 1 : -1), 1)).slice(0, 7); renderCal(); return;
     }
-    if (['n', 'N', '/', 'h', 't', 'ArrowLeft', 'ArrowRight'].includes(e.key) || /^[1-9]$/.test(e.key)) toBoard();
+    if (['n', 'N', '/', 'h', 'f', 't', 'ArrowLeft', 'ArrowRight'].includes(e.key) || /^[1-9]$/.test(e.key)) toBoard();
     switch (e.key){
       case 'n': focusAdd(0); break;
       case 'N': e.preventDefault(); document.getElementById('newProj').focus(); break;
@@ -2578,6 +2594,7 @@
       case 'ArrowLeft': week = addWeeks(week, -1); render(); break;
       case 'ArrowRight': week = addWeeks(week, 1); render(); break;
       case 'h': setHideDone(!hideDone); break;
+      case 'f': flipAll(); break;
       case 'r': showReview(); break;
       case '?': showHelp(); break;
       default: if (/^[1-9]$/.test(e.key)) focusAdd(+e.key - 1);
@@ -3134,7 +3151,7 @@
           '<b>▾</b> at the left of a project header folds it down to just the header; <b>▸</b> opens it again (remembered on this device).',
           'Completed projects leave the board and are listed under <b>Completed projects</b> at the bottom — <b>Open</b> shows their full history, with Reopen, Copy history and Delete to Trash.',
           'Removed projects are listed under <b>Removed projects</b>, where you can restore them or delete them to Trash.',
-          '<b>FLIP</b> turns a card over: project notes, plus a copy-ready weekly summary with format options (bullets, numbered, plain; include in-progress, waiting, notes, subtasks). <b>Copy all summaries</b> at the bottom copies every project.'
+          '<b>FLIP</b> turns a card over: project notes, plus a copy-ready weekly summary with format options (bullets, numbered, plain; include in-progress, waiting, notes, subtasks). <b>Flip all</b> (next to Hide done, or press <b>F</b>) turns every card over at once — press it again to turn them back. <b>Copy all summaries</b> at the bottom copies every project.'
         ]) +
         sec('Finding things', [
           '<b>Search</b> matches task text, notes, subtasks and waiting reasons. The filter buttons narrow to P4–P5, waiting, notes, due dates or repeating tasks.',
@@ -3163,7 +3180,7 @@
         ]) +
         sec('Keyboard shortcuts', [
           '<b>N</b> new task (first project) · <b>1–9</b> new task in that project · <b>Shift+N</b> new project',
-          '<b>/</b> search · <b>H</b> hide/show done · <b>R</b> weekly review · <b>?</b> this guide',
+          '<b>/</b> search · <b>H</b> hide/show done · <b>F</b> flip all cards · <b>R</b> weekly review · <b>?</b> this guide',
           '<b>T</b> this week · <b>← →</b> previous / next week (month on the Calendar) · <b>[ ]</b> previous / next tab · <b>Ctrl+Z</b> undo · <b>Esc</b> close or cancel',
           'Shortcuts work when you\'re not typing in a box.'
         ]) +
