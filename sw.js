@@ -1,6 +1,6 @@
 // Offline support for Weekly To-Do. The page is fetched fresh when online (so updates show up),
 // and served from this cache when offline.
-const CACHE = 'weekly-todo-v1.38';
+const CACHE = 'weekly-todo-v1.39';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
