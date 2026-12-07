@@ -801,7 +801,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.34</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.35</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -812,7 +812,7 @@
         <span class="ht">FLIP a card for project notes + weekly summary</span>
         <span class="ht">EDIT or double-click to edit · Enter saves · Esc cancels · Ctrl+Z undoes</span>
         <span class="ht">Tabs: Projects · Dependencies · Calendar · Resources ( [ ] to switch )</span>
-        <span class="ht">Resources editor: Tab indents a line · Shift+Tab moves it back</span>
+        <span class="ht">Resources: double-click a card to edit · Tab / Shift+Tab indent in the editor</span>
         <span class="ht">Press ? for keyboard shortcuts</span>
       </span>
     </h1>
@@ -2346,7 +2346,12 @@
       c.querySelector('[data-a="edit"]').onclick = () => { resEdit = r.id; renderRes(); };
       c.querySelector('[data-a="copy"]').onclick = e => copyText(resText(r), e.currentTarget);
       c.querySelector('[data-a="del"]').onclick = () => { state.resources = state.resources.filter(x => x.id !== r.id); save(); render(); toast(`"${r.title}" deleted — Undo brings it back`); };
-      c.querySelector('h3').ondblclick = () => { resEdit = r.id; renderRes(); };
+      // v1.35: double-click anywhere on the card (not its buttons or links) to edit
+      c.addEventListener('dblclick', e => {
+        if (e.target.closest('button, a, .rc-acts')) return;
+        try { window.getSelection().removeAllRanges(); } catch(_){}
+        resEdit = r.id; renderRes();
+      });
       gridEl.appendChild(c);
     });
     if (!shown.length && resEdit !== 'new'){
@@ -3234,7 +3239,7 @@
           '<b>Projects</b> is the weekly board. The other tabs use the same data, so changes show everywhere.',
           '<b>Dependencies</b>: pick a project, then link two tasks — the first <i>must be done before</i> the second. The map lays tasks out in steps from left to right: solid arrows mean "do this first", open arrows point to subtasks, and every last step runs into <b>FINISH</b>. Bold boxes are ready to start, dashed boxes are done. Below the map: the order to finish and the list of links (× removes one). Blocked tasks show <b>⛓ after …</b> on the board.',
           '<b>Calendar</b>: a month view of task due dates (●), project due dates (◆ — set in the project\'s ⋯ menu) and snoozed start dates (💤). Click anything to jump to it. On a phone it shows a list of dated days.',
-          '<b>Resources</b>: how-to notes for the team, like how to launch a WI or a CCP. Give each a title, a category and steps; links become clickable. In the editor, <b>Tab</b> indents a line (or every selected line) and <b>Shift+Tab</b> moves it back; indented bullets and numbered steps keep wrapped text lined up under the text. Drag a card by its title bar (⠿) to put them in your own order, or use ↑ ↓ on the card. <b>Share file</b> saves them to send to teammates, who use <b>Add from file</b>.'
+          '<b>Resources</b>: how-to notes for the team, like how to launch a WI or a CCP. Give each a title, a category and steps; links become clickable. In the editor, <b>Tab</b> indents a line (or every selected line) and <b>Shift+Tab</b> moves it back; indented bullets and numbered steps keep wrapped text lined up under the text. Double-click a card to edit it. Drag a card by its title bar (⠿) to put them in your own order, or use ↑ ↓ on the card. <b>Share file</b> saves them to send to teammates, who use <b>Add from file</b>.'
         ]) +
         sec('Keyboard shortcuts', [
           '<b>N</b> new task (first project) · <b>1–9</b> new task in that project · <b>Shift+N</b> new project',
