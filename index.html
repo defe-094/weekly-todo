@@ -704,6 +704,21 @@
   .dg-cap{fill:var(--ink);font-size:12px;letter-spacing:.14em;font-weight:600}
   .dg-tag{fill:var(--muted);font-size:9.5px;letter-spacing:.1em}
   .dg-node{cursor:pointer;outline:none}
+  /* v1.37: drag to order */
+  .dg-node,.ds-t{touch-action:none}
+  .dg-node.drag-src{opacity:.35}
+  .dg-node.drop-l .dg-box,.dg-node.drop-r .dg-box{stroke-width:3.2;stroke-dasharray:6 3}
+  .ds-t.drag-src{opacity:.35}
+  .ds-t.drop-l{box-shadow:0 -3px 0 0 var(--ink)}
+  .ds-t.drop-r{box-shadow:0 3px 0 0 var(--ink)}
+  .drop-s1{outline:2px dashed var(--ink);outline-offset:2px}
+  text.drop-s1{text-decoration:underline}
+  .dep-ghost{position:fixed;z-index:9999;pointer-events:none;background:var(--ink);color:var(--bg);font-size:11px;letter-spacing:.04em;padding:4px 8px;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:3px 3px 0 var(--line)}
+  .dep-hint{font-size:11px;color:var(--muted);margin:-6px 0 12px}
+  /* v1.37: list buttons in the Resources editor */
+  .re-tools{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+  .re-tools button{font-size:11px;padding:3px 8px}
+  .re-tools .mtext{font-size:10.5px;margin-left:6px}
   .dg-node:hover .dg-box,.dg-node:focus .dg-box{stroke-width:2.4}
   .dg-node.ready .dg-box{stroke-width:2.6}
   .dg-node.ready .dg-tag{fill:var(--ink);font-weight:700}
@@ -802,7 +817,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.36</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.37</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -813,8 +828,8 @@
         <span class="ht">FLIP a card for project notes + weekly summary</span>
         <span class="ht">EDIT or double-click to edit · Enter saves · Esc cancels · Ctrl+Z undoes</span>
         <span class="ht">Tabs: Projects · Dependencies · Calendar · Resources ( [ ] to switch )</span>
-        <span class="ht">Dependencies: Link two tasks · Unlink in the Links list (or pick a linked pair)</span>
-        <span class="ht">Resources: double-click a card to edit · Tab / Shift+Tab indent in the editor</span>
+        <span class="ht">Dependencies: drag a task onto another to order them · Unlink in the Links list</span>
+        <span class="ht">Resources: double-click a card to edit · • Bullets / 1. Numbers · Tab indents</span>
         <span class="ht">Press ? for keyboard shortcuts</span>
       </span>
     </h1>
@@ -1881,6 +1896,55 @@
   function removeLink(before, after){
     after.after = (after.after || []).filter(id => id !== before.id); if (!after.after.length) delete after.after; save();
   }
+  // v1.37: drag-to-order. placeBefore(a, b) makes a come right before b (a reversed link is swapped round)
+  function placeBefore(a, b){
+    if (!a || !b || a.id === b.id) return;
+    if ((b.after || []).includes(a.id)){ toast('"' + oneLine(a.text).slice(0, 40) + '" already comes before that one'); return; }
+    const hadRev = (a.after || []).includes(b.id);
+    if (hadRev) a.after = a.after.filter(id => id !== b.id);
+    const err = addLink(a, b);
+    if (err){ if (hadRev) a.after = (a.after || []).concat(b.id); toast(err); return; }
+    render(); toast('"' + oneLine(a.text).slice(0, 40) + '" now comes before "' + oneLine(b.text).slice(0, 40) + '" — Ctrl+Z to undo');
+  }
+  function toStep1(t){
+    if (!t || !(t.after || []).length){ toast('Already in Step 1'); return; }
+    delete t.after; save(); render(); toast('Moved to Step 1 — it no longer waits for anything. Ctrl+Z to undo');
+  }
+  // pointer drag shared by the map boxes (left / right half) and the Order to finish list (top / bottom half)
+  let depDrag = null, depJustDragged = 0;
+  function depDragStart(e, el, t){
+    if (e.button !== 0) return;
+    const sx = e.clientX, sy = e.clientY; let ghost = null, tgt = null, side = null;
+    const clear = () => document.querySelectorAll('.drop-l,.drop-r,.drop-s1').forEach(x => x.classList.remove('drop-l', 'drop-r', 'drop-s1'));
+    const move = ev => {
+      if (!ghost){
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        ghost = document.createElement('div'); ghost.className = 'dep-ghost'; document.body.appendChild(ghost);
+        el.classList.add('drag-src'); depDrag = t;
+      }
+      ev.preventDefault();
+      ghost.style.left = (ev.clientX + 14) + 'px'; ghost.style.top = (ev.clientY + 12) + 'px';
+      const under = document.elementFromPoint(ev.clientX, ev.clientY);
+      clear(); tgt = null; side = null;
+      const s1 = under && under.closest('[data-step1]');
+      const n = under && under.closest('[data-tid]');
+      if (s1){ tgt = 's1'; s1.classList.add('drop-s1'); ghost.textContent = '↩ ' + oneLine(t.text).slice(0, 30) + ' → back to Step 1'; return; }
+      if (n && n.dataset.tid !== t.id){
+        const b = taskById(n.dataset.tid), r = n.getBoundingClientRect();
+        const before = n.classList.contains('ds-t') ? ev.clientY < r.top + r.height / 2 : ev.clientX < r.left + r.width / 2;
+        tgt = b; side = before ? 'l' : 'r'; n.classList.add('drop-' + side);
+        ghost.textContent = oneLine(t.text).slice(0, 30) + (before ? ' → do BEFORE ' : ' → do AFTER ') + oneLine(b.text).slice(0, 30);
+      } else ghost.textContent = oneLine(t.text).slice(0, 40) + ' — drop on another task';
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      if (!ghost) return;
+      ghost.remove(); clear(); el.classList.remove('drag-src'); depDrag = null; depJustDragged = Date.now();
+      if (tgt === 's1') toStep1(t);
+      else if (tgt) side === 'l' ? placeBefore(t, tgt) : placeBefore(tgt, t);
+    };
+    window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }
   function depTasks(p){
     const inc = new Map();
     state.tasks.filter(t => t.projectId === p.id && (!t.doneWeek || t.doneWeek >= THIS_WEEK)).forEach(t => inc.set(t.id, t));
@@ -1944,6 +2008,7 @@
         <label class="waitdate">Project <select id="depProj">${opts}</select></label>
         <span class="depadd">${tasks.length > 1 ? `<select id="depA" aria-label="Task that comes first">${topts}</select><span class="deparrow">must be done before</span><select id="depB" aria-label="Task that waits">${topts}</select><button class="primary" id="depAddBtn">Link</button>` : '<span class="mtext">Add at least two tasks to this project to link them.</span>'}</span>
       </div>
+      ${tasks.length > 1 ? '<p class="dep-hint">Or drag: drop a task on the <b>left</b> of another (or <b>above</b> it in the list) to do it first, on the <b>right</b> (or <b>below</b>) to do it after. Drop on <b>STEP 1</b> to clear what it waits for. Tasks with no links start at Step 1.</p>' : ''}
       <div class="depsheet">
         <div class="dephead">
           <div class="dh-box dh-info"><pre>${escH(('PROJECT ' + p.name.toUpperCase()).slice(0, 26))}\nTASKS   ${tasks.length}\n${mon.padEnd(7)} ${d.getFullYear()}</pre></div>
@@ -1980,12 +2045,14 @@
     if (!tasks.length) ord.innerHTML = '<p class="mtext">No tasks this week.</p>';
     cols.forEach((c, i) => {
       const g = document.createElement('div'); g.className = 'depstep' + (i === curStep ? ' cur' : '');
-      g.innerHTML = `<div class="ds-h">Step ${i + 1}${c.length > 1 ? ' · can be done in parallel' : ''}${i === curStep ? ' · ← you are here' : ''}</div>`;
+      g.innerHTML = `<div class="ds-h"${i === 0 ? ' data-step1="1" title="Drop a task here to move it back to Step 1"' : ''}>Step ${i + 1}${c.length > 1 ? ' · can be done in parallel' : ''}${i === curStep ? ' · ← you are here' : ''}</div>`;
       c.forEach(t => {
         const r = document.createElement('button'); r.className = 'ds-t' + (isDoneT(t) ? ' done' : '') + (ready(t) ? ' ready' : '');
         r.textContent = (isDoneT(t) ? '✓ ' : ready(t) ? '▶ ' : '· ') + oneLine(t.text);
         r.title = isDoneT(t) ? 'Done' : ready(t) ? 'Ready to start — show it on the board' : 'Waiting on earlier steps';
-        r.onclick = () => jumpToTask(t);
+        r.dataset.tid = t.id;
+        r.onclick = () => { if (Date.now() - depJustDragged < 300) return; jumpToTask(t); };
+        r.addEventListener('pointerdown', e => depDragStart(e, r, t));
         g.appendChild(r);
       });
       ord.appendChild(g);
@@ -2035,7 +2102,7 @@
       <marker id="dgOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 L9 5 L1 9 z" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/></marker>
     </defs>`);
     // step captions (free-floating, no box)
-    cols.forEach((c, ci) => parts.push(`<text class="dg-cap" x="${LEFT + ci * PITCH}" y="18">STEP ${ci + 1}${ci === curStep ? '  ◂' : ''}</text>`));
+    cols.forEach((c, ci) => parts.push(`<text class="dg-cap" x="${LEFT + ci * PITCH}" y="18"${ci === 0 ? ' data-step1="1"' : ''}>${ci === 0 ? '<title>Drop a task here to move it back to Step 1</title>' : ''}STEP ${ci + 1}${ci === curStep ? '  ◂' : ''}</text>`));
     // edges first, so they run under the boxes.
     // Next-step links bend in the gap before the target; links that skip steps (and early
     // last-steps heading to FINISH) drop into their own lane along the bottom so they never cross a box.
@@ -2083,7 +2150,7 @@
     tasks.forEach(t => {
       const g = geo.get(t.id);
       const cls = isDoneT(t) ? ' done' : ready(t) ? ' ready' : '';
-      parts.push(`<g class="dg-node${cls}" data-tid="${t.id}" tabindex="0" role="button"><title>${escH(oneLine(t.text))} — ${isDoneT(t) ? 'done' : ready(t) ? 'ready to start' : 'waiting on earlier steps'} (click to show on the board)</title>`);
+      parts.push(`<g class="dg-node${cls}" data-tid="${t.id}" tabindex="0" role="button"><title>${escH(oneLine(t.text))} — ${isDoneT(t) ? 'done' : ready(t) ? 'ready to start' : 'waiting on earlier steps'} (click to show on the board · drag onto another task to order them)</title>`);
       parts.push(`<rect class="dg-shadow" x="${g.x + SH}" y="${g.y + SH}" width="${g.w}" height="${g.h}"/>`);
       parts.push(`<rect class="dg-box" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/>`);
       g.lines.forEach((ln, i) => parts.push(`<text class="dg-label" x="${g.x + g.w / 2}" y="${g.y + PADY + 7 + i * LH}">${escH(ln)}</text>`));
@@ -2100,8 +2167,9 @@
     cv.innerHTML = `<svg class="depsvg" viewBox="0 0 ${W} ${Hfinal}" width="${W}" height="${Hfinal}" style="min-width:${Math.round(W * 0.7)}px" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
     cv.querySelectorAll('.dg-node').forEach(n => {
       const t = taskById(n.dataset.tid);
-      n.onclick = () => jumpToTask(t);
+      n.onclick = () => { if (Date.now() - depJustDragged < 300) return; jumpToTask(t); };
       n.onkeydown = e => { if (e.key === 'Enter') jumpToTask(t); };
+      n.addEventListener('pointerdown', e => depDragStart(e, n, t));
     });
   }
 
@@ -2186,19 +2254,89 @@
                 : `<div class="rl"${pad}><span class="rl-t">${linkify(rest)}</span></div>`;
     }).join('');
   }
+  // replace a range of a textarea so Ctrl+Z still works
+  function taPut(ta, from, to, text, selA, selB){
+    ta.focus(); ta.setSelectionRange(from, to);
+    let ok = false; try { ok = document.execCommand('insertText', false, text); } catch(_){}
+    if (!ok) ta.setRangeText(text, from, to, 'end');
+    ta.setSelectionRange(selA, selB);
+  }
+  // v1.37: turn the current / selected lines into a bulleted or numbered list (press again to take it off)
+  const LIST_RE = /^([ \t]*)(?:(\d{1,3}[.)]|[a-zA-Z][.)]|[-*•–·○▪])\s+)?(.*)$/;
+  function listify(ta, kind){
+    const v = ta.value, s0 = ta.selectionStart, e0 = ta.selectionEnd;
+    const ls = v.lastIndexOf('\n', s0 - 1) + 1;
+    let le = v.indexOf('\n', e0 > s0 && v[e0 - 1] === '\n' ? e0 - 1 : e0); if (le < 0) le = v.length;
+    const lines = v.slice(ls, le).split('\n').map(l => l.match(LIST_RE));
+    const isB = m => m[2] && /^[-*•–·○▪]$/.test(m[2]), isN = m => m[2] && /^\d/.test(m[2]);
+    const filled = lines.filter(m => m[3] || m[2]);
+    const off = filled.length && filled.every(kind === 'bullet' ? isB : isN);
+    const count = {}; let lastInd = -1;
+    const out = lines.map(m => {
+      const ind = m[1], txt = m[3];
+      if (!txt && !m[2] && lines.length > 1) return ind + txt;
+      if (off) return ind + txt;
+      if (kind === 'bullet') return ind + '• ' + txt;
+      const w = ind.replace(/\t/g, ' '.repeat(RES_IND)).length;
+      if (w < lastInd) Object.keys(count).forEach(k => { if (+k > w) delete count[k]; });
+      lastInd = w; count[w] = (count[w] || 0) + 1;
+      return ind + count[w] + '. ' + txt;
+    }).join('\n');
+    const one = lines.length === 1;
+    taPut(ta, ls, le, out, one ? ls + out.length : ls, ls + out.length);
+  }
+  const nextMark = mk => { const m = mk.match(/^(\d{1,3}|[a-zA-Z])([.)])$/); if (!m) return mk; return (/\d/.test(m[1]) ? String(+m[1] + 1) : String.fromCharCode(m[1].charCodeAt(0) + 1)) + m[2]; };
+  // the marker an empty list item should get at indent width w: continue the list above at that level, or start one
+  function markerAt(v, ls, w, fallbackNum){
+    const above = v.slice(0, ls).split('\n').reverse();
+    for (const l of above){
+      const m = l.match(/^([ \t]*)(\S+)\s/); if (!l.trim()) continue;
+      const lw = (l.match(/^[ \t]*/)[0]).replace(/\t/g, ' '.repeat(RES_IND)).length;
+      if (lw < w) break;
+      if (lw === w && m && /^(\d{1,3}[.)]|[a-zA-Z][.)]|[-*•–·○▪])$/.test(m[2])) return /^[-*•–·○▪]$/.test(m[2]) ? m[2] : nextMark(m[2]);
+      if (lw === w) break;
+    }
+    return fallbackNum ? '1.' : '•';
+  }
+  // v1.37: Enter on a list line starts the next bullet / number; Enter on an empty one ends the list
+  function listEnter(ta, e){
+    const v = ta.value, s0 = ta.selectionStart;
+    if (s0 !== ta.selectionEnd) return;
+    const ls = v.lastIndexOf('\n', s0 - 1) + 1;
+    const cur = v.slice(ls, s0);
+    const mb = cur.match(/^([ \t]*)([-*•–·○▪])\s+(.*)$/), mn = cur.match(/^([ \t]*)(\d{1,3}|[a-zA-Z])([.)])\s+(.*)$/);
+    let ind, mk, rest;
+    if (mb){ ind = mb[1]; mk = mb[2]; rest = mb[3]; }
+    else if (mn){ ind = mn[1]; rest = mn[4]; mk = nextMark(mn[2] + mn[3]); }
+    else return;
+    e.preventDefault();
+    let le = v.indexOf('\n', s0); if (le < 0) le = v.length;
+    if (!rest.trim() && !v.slice(s0, le).trim()){ taPut(ta, ls, le, ind, ls + ind.length, ls + ind.length); return; } // empty item: end the list
+    const ins = '\n' + ind + mk + ' ';
+    taPut(ta, s0, s0, ins, s0 + ins.length, s0 + ins.length);
+  }
   // v1.34: Tab indents, Shift+Tab outdents the current line (or every selected line) in a textarea
   function tabIndent(ta, e){
     e.preventDefault();
     const v = ta.value, s0 = ta.selectionStart, e0 = ta.selectionEnd;
     const unit = ' '.repeat(RES_IND);
-    const put = (from, to, text, selA, selB) => {
-      ta.focus(); ta.setSelectionRange(from, to);
-      let ok = false; try { ok = document.execCommand('insertText', false, text); } catch(_){}
-      if (!ok) ta.setRangeText(text, from, to, 'end');
-      ta.setSelectionRange(selA, selB);
-    };
+    const put = (from, to, text, selA, selB) => taPut(ta, from, to, text, selA, selB);
     const ls = v.lastIndexOf('\n', s0 - 1) + 1;
     const multi = v.slice(s0, e0).includes('\n');
+    // v1.37: an empty list item (just "3. " or "• ") gets the right marker for its new level
+    let le0 = v.indexOf('\n', s0); if (le0 < 0) le0 = v.length;
+    const em = !multi && v.slice(ls, le0).match(/^([ \t]*)(\d{1,3}[.)]|[a-zA-Z][.)]|[-*•–·○▪])\s*$/);
+    if (em){
+      const w = em[1].replace(/\t/g, ' '.repeat(RES_IND)).length;
+      const nw = e.shiftKey ? Math.max(0, w - RES_IND) : w + RES_IND;
+      if (nw !== w){
+        const isNum = /^[\da-zA-Z]/.test(em[2]);
+        const mk = markerAt(v, ls, nw, isNum && e.shiftKey);
+        const line = ' '.repeat(nw) + mk + ' ';
+        put(ls, le0, line, ls + line.length, ls + line.length);
+      }
+      return;
+    }
     if (!multi && !e.shiftKey){
       // indent the whole line when the cursor is in its leading space, otherwise insert spaces at the cursor
       const before = v.slice(ls, s0);
@@ -2305,10 +2443,18 @@
       c.innerHTML = `<input type="text" class="re-title" placeholder="Title — e.g. How to launch a WI in MasterControl" maxlength="200">
         <input type="text" class="re-cat" placeholder="Category — e.g. MasterControl, Validation, Change control" list="resCats" maxlength="60">
         <datalist id="resCats">${cats.map(x => `<option value="${escH(x)}">`).join('')}</datalist>
+        <div class="re-tools"><button type="button" data-l="bullet" title="Bulleted list — press again to take the bullets off">• Bullets</button><button type="button" data-l="number" title="Numbered list — press again to take the numbers off">1. Numbers</button><span class="mtext">Enter continues the list · Enter on an empty item ends it · Tab / Shift+Tab indent</span></div>
         <textarea class="re-body" rows="10" placeholder="Steps or instructions. One step per line, e.g.&#10;1. Open MasterControl → Documents&#10;   - Tab indents a line, Shift+Tab moves it back&#10;2. …&#10;Links like https://… become clickable."></textarea>
         <div class="editbar"><button class="primary" data-a="save">Save</button><button data-a="cancel">Cancel</button></div>`;
       const ti = c.querySelector('.re-title'), ca = c.querySelector('.re-cat'), bo = c.querySelector('.re-body');
-      bo.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) tabIndent(bo, e); });
+      bo.addEventListener('keydown', e => {
+        if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) tabIndent(bo, e);
+        else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && !e.isComposing) listEnter(bo, e);
+      });
+      c.querySelectorAll('.re-tools [data-l]').forEach(b => {
+        b.onmousedown = e => e.preventDefault(); // keep the cursor / selection in the text box
+        b.onclick = () => listify(bo, b.dataset.l);
+      });
       if (r){ ti.value = r.title; ca.value = r.cat || ''; bo.value = r.body || ''; }
       c.querySelector('[data-a="save"]').onclick = () => {
         const title = ti.value.trim(); if (!title){ ti.focus(); toast('Give it a title'); return; }
@@ -3248,9 +3394,9 @@
         ]) +
         sec('Tabs', [
           '<b>Projects</b> is the weekly board. The other tabs use the same data, so changes show everywhere.',
-          '<b>Dependencies</b>: pick a project, then link two tasks — the first <i>must be done before</i> the second. The map lays tasks out in steps from left to right: solid arrows mean "do this first", open arrows point to subtasks, and every last step runs into <b>FINISH</b>. Bold boxes are ready to start, dashed boxes are done. Below the map: the order to finish and the list of links — <b>Unlink</b> removes one. To unlink from the top bar, pick two linked tasks and the <b>Link</b> button turns into <b>Unlink</b> (clicking a task name in the Links list picks that pair). Blocked tasks show <b>⛓ after …</b> on the board.',
+          '<b>Dependencies</b>: pick a project, then link two tasks — the first <i>must be done before</i> the second. The map lays tasks out in steps from left to right: solid arrows mean "do this first", open arrows point to subtasks, and every last step runs into <b>FINISH</b>. Bold boxes are ready to start, dashed boxes are done. Below the map: the order to finish and the list of links — <b>Unlink</b> removes one. You can also <b>drag</b> a task (on the map or in the order list) onto another: drop it on the left / top half to do it first, the right / bottom half to do it after; drop it on <b>STEP 1</b> to clear what it waits for. Tasks with no links all start at Step 1. To unlink from the top bar, pick two linked tasks and the <b>Link</b> button turns into <b>Unlink</b> (clicking a task name in the Links list picks that pair). Blocked tasks show <b>⛓ after …</b> on the board.',
           '<b>Calendar</b>: a month view of task due dates (●), project due dates (◆ — set in the project\'s ⋯ menu) and snoozed start dates (💤). Click anything to jump to it. On a phone it shows a list of dated days.',
-          '<b>Resources</b>: how-to notes for the team, like how to launch a WI or a CCP. Give each a title, a category and steps; links become clickable. In the editor, <b>Tab</b> indents a line (or every selected line) and <b>Shift+Tab</b> moves it back; indented bullets and numbered steps keep wrapped text lined up under the text. Double-click a card to edit it. Drag a card by its title bar (⠿) to put them in your own order, or use ↑ ↓ on the card. <b>Share file</b> saves them to send to teammates, who use <b>Add from file</b>.'
+          '<b>Resources</b>: how-to notes for the team, like how to launch a WI or a CCP. Give each a title, a category and steps; links become clickable. In the editor, <b>• Bullets</b> and <b>1. Numbers</b> turn the current or selected lines into a list (press again to take it off); <b>Enter</b> continues the list and Enter on an empty item ends it. <b>Tab</b> indents a line (or every selected line) and <b>Shift+Tab</b> moves it back; indented bullets and numbered steps keep wrapped text lined up under the text. Double-click a card to edit it. Drag a card by its title bar (⠿) to put them in your own order, or use ↑ ↓ on the card. <b>Share file</b> saves them to send to teammates, who use <b>Add from file</b>.'
         ]) +
         sec('Keyboard shortcuts', [
           '<b>N</b> new task (first project) · <b>1–9</b> new task in that project · <b>Shift+N</b> new project',
