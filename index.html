@@ -706,6 +706,9 @@
   .dg-node{cursor:pointer;outline:none}
   /* v1.37: drag to order */
   .dg-node,.ds-t{touch-action:none}
+  /* v1.38: no text highlighting when clicking, double-clicking or dragging on the map / order list */
+  .depsvg,.depsvg *,.ds-t,.depstep .ds-h{-webkit-user-select:none;user-select:none}
+  body.dep-dragging,body.dep-dragging *{-webkit-user-select:none !important;user-select:none !important;cursor:grabbing !important}
   .dg-node.drag-src{opacity:.35}
   .dg-node.drop-l .dg-box,.dg-node.drop-r .dg-box{stroke-width:3.2;stroke-dasharray:6 3}
   .ds-t.drag-src{opacity:.35}
@@ -817,7 +820,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.37</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.38</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -1920,6 +1923,7 @@
       if (!ghost){
         if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
         ghost = document.createElement('div'); ghost.className = 'dep-ghost'; document.body.appendChild(ghost);
+        document.body.classList.add('dep-dragging'); try { window.getSelection().removeAllRanges(); } catch(_){}
         el.classList.add('drag-src'); depDrag = t;
       }
       ev.preventDefault();
@@ -1939,7 +1943,7 @@
     const up = () => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       if (!ghost) return;
-      ghost.remove(); clear(); el.classList.remove('drag-src'); depDrag = null; depJustDragged = Date.now();
+      ghost.remove(); clear(); el.classList.remove('drag-src'); document.body.classList.remove('dep-dragging'); depDrag = null; depJustDragged = Date.now();
       if (tgt === 's1') toStep1(t);
       else if (tgt) side === 'l' ? placeBefore(t, tgt) : placeBefore(tgt, t);
     };
