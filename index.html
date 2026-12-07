@@ -820,7 +820,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.39</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.40</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -1413,7 +1413,7 @@
           dt.onclick = e => { e.stopPropagation(); detailEdit = t.id; noteEdit = waitEdit = null; render(); };
           txt.appendChild(dt);
         }
-        const waitFor = !isDone ? blockers(t) : [];
+        const waitFor = []; // v1.40: "⛓ after …" tags no longer shown on the board (the Dependencies tab has the order)
         if (waitFor.length){
           const bt = document.createElement('span');
           bt.className = 'rtag btag'; bt.textContent = '⛓ after ' + oneLine(waitFor[0].text).slice(0, 28) + (waitFor.length > 1 ? ` +${waitFor.length - 1}` : '');
@@ -2091,6 +2091,7 @@
         const g = { x: LEFT + ci * PITCH, y, w: BW, h, lines, subs };
         g.subTop = y + h + SH + 16;   // clear the box's dotted shadow before the subtask stack
         const blockH = h + (subs.length ? SH + 16 + subs.length * SUBH + SH : 0);
+        g.top = y - 16; g.bot = y + blockH + SH; g.ci = ci;
         geo.set(t.id, g); y += blockH + VGAP; maxY = Math.max(maxY, y);
       });
     });
@@ -2113,23 +2114,44 @@
     const L = [];
     const laneBase = maxY - VGAP + 22; let lanes = 0;
     const gapX = (ci, off) => LEFT + ci * PITCH - GAP / 2 + off;
+    // v1.40: is a straight horizontal run at height y clear of every box in columns c0..c1?
+    const clearRow = (y, c0, c1) => tasks.every(o => { const q = geo.get(o.id); return q.ci < c0 || q.ci > c1 || y < q.top - 4 || y > q.bot + 4; });
+    // collect edges; one that skips steps runs straight across when nothing is in the way, otherwise in a lane at the bottom
+    const edges = [];
     tasks.forEach(t => {
-      const g = geo.get(t.id), tl = lvl.get(t.id), row = rowOf.get(t.id);
-      const y2 = g.y + g.h / 2, x2 = g.x - 2, mx = gapX(tl, ((row % 3) - 1) * 9);
+      const g = geo.get(t.id), tl = lvl.get(t.id);
       depsOf(t).filter(x => ids.has(x.id)).forEach(x => {
-        const s0 = geo.get(x.id), sl = lvl.get(x.id);
-        const x1 = s0.x + s0.w, y1 = s0.y + s0.h / 2;
-        let pth;
-        if (tl - sl === 1) pth = Math.abs(y1 - y2) < 1 ? `M${x1} ${y1} H${x2}` : `M${x1} ${y1} H${mx} V${y2} H${x2}`;
-        else { const ly = laneBase + lanes++ * 9; pth = `M${x1} ${y1} H${x1 + 25 + (lanes % 2) * 3} V${ly} H${mx} V${y2} H${x2}`; }
-        L.push(`<path class="dg-line${isDoneT(x) ? ' met' : ''}" d="${pth}" marker-end="url(#dgSolid)"/>`);
+        const s0 = geo.get(x.id), sl = lvl.get(x.id), y1 = s0.y + s0.h / 2;
+        const direct = tl - sl === 1 || clearRow(y1, sl + 1, tl - 1);
+        edges.push({ from: x, to: t, s0, g, y1, y2: g.y + g.h / 2, gap: tl, direct, met: isDoneT(x) });
       });
     });
-    // last steps merge on one bus into the FINISH box
+    // one trunk per source in each gap: lines out of a box split at a single point; different boxes get staggered trunks
+    const trunkX = new Map();
+    const byGap = new Map();
+    edges.forEach(e => { const k = e.direct ? e.gap : 'lane'; if (k === 'lane') return; (byGap.get(k) || byGap.set(k, new Map()).get(k)).set(e.from.id, e.y1); });
+    byGap.forEach((srcs, gi) => {
+      const list = [...srcs.entries()].sort((a, b) => b[1] - a[1]); // lower boxes get the left-most trunk, so a higher box's trunk never cuts across their lines
+      const step = Math.min(10, 44 / Math.max(1, list.length));
+      list.forEach(([id], k) => trunkX.set(gi + ':' + id, Math.round(gapX(gi, (k - (list.length - 1) / 2) * step))));
+    });
+    edges.forEach(e => {
+      const x1 = e.s0.x + e.s0.w, x2 = e.g.x - 2;
+      let pth;
+      if (e.direct){
+        const mx = trunkX.get(e.gap + ':' + e.from.id);
+        pth = Math.abs(e.y1 - e.y2) < 1 ? `M${x1} ${e.y1} H${x2}` : `M${x1} ${e.y1} H${mx} V${e.y2} H${x2}`;
+      } else {
+        const ly = laneBase + lanes++ * 9, mx = gapX(e.gap, 0);
+        pth = `M${x1} ${e.y1} H${x1 + 25 + (lanes % 2) * 3} V${ly} H${mx} V${e.y2} H${x2}`;
+      }
+      L.push(`<path class="dg-line${e.met ? ' met' : ''}" d="${pth}" marker-end="url(#dgSolid)"/>`);
+    });
+    // last steps merge on one bus into the FINISH box — straight across when the row is clear, otherwise in a lane
     const busX = finX - 40, fy = finY + finH / 2, busYs = [fy];
     sinks.forEach(t => {
       const g = geo.get(t.id), y = g.y + g.h / 2, sl = lvl.get(t.id);
-      if (sl === nCols - 1){ L.push(`<path class="dg-line" d="M${g.x + g.w} ${y} H${busX}"/>`); busYs.push(y); }
+      if (sl === nCols - 1 || clearRow(y, sl + 1, nCols - 1)){ L.push(`<path class="dg-line" d="M${g.x + g.w} ${y} H${busX}"/>`); busYs.push(y); }
       else { const ly = laneBase + lanes++ * 9; L.push(`<path class="dg-line" d="M${g.x + g.w} ${y} H${g.x + g.w + 25 + (lanes % 2) * 3} V${ly} H${busX}"/>`); busYs.push(ly); }
     });
     if (sinks.length) L.push(`<path class="dg-line" d="M${busX} ${Math.min(...busYs)} V${Math.max(...busYs)}"/><path class="dg-line" d="M${busX} ${fy} H${finX - 2}" marker-end="url(#dgSolid)"/>`);
@@ -3398,7 +3420,7 @@
         ]) +
         sec('Tabs', [
           '<b>Projects</b> is the weekly board. The other tabs use the same data, so changes show everywhere.',
-          '<b>Dependencies</b>: pick a project, then link two tasks — the first <i>must be done before</i> the second. The map lays tasks out in steps from left to right: solid arrows mean "do this first", open arrows point to subtasks, and every last step runs into <b>FINISH</b>. Bold boxes are ready to start, dashed boxes are done. Below the map: the order to finish and the list of links — <b>Unlink</b> removes one. You can also <b>drag</b> a task (on the map or in the order list) onto another: drop it on the left / top half to do it first, the right / bottom half to do it after; drop it on <b>STEP 1</b> to clear what it waits for. Tasks with no links all start at Step 1. To unlink from the top bar, pick two linked tasks and the <b>Link</b> button turns into <b>Unlink</b> (clicking a task name in the Links list picks that pair). Blocked tasks show <b>⛓ after …</b> on the board.',
+          '<b>Dependencies</b>: pick a project, then link two tasks — the first <i>must be done before</i> the second. The map lays tasks out in steps from left to right: solid arrows mean "do this first", open arrows point to subtasks, and every last step runs into <b>FINISH</b>. Bold boxes are ready to start, dashed boxes are done. Below the map: the order to finish and the list of links — <b>Unlink</b> removes one. You can also <b>drag</b> a task (on the map or in the order list) onto another: drop it on the left / top half to do it first, the right / bottom half to do it after; drop it on <b>STEP 1</b> to clear what it waits for. Tasks with no links all start at Step 1. To unlink from the top bar, pick two linked tasks and the <b>Link</b> button turns into <b>Unlink</b> (clicking a task name in the Links list picks that pair). ',
           '<b>Calendar</b>: a month view of task due dates (●), project due dates (◆ — set in the project\'s ⋯ menu) and snoozed start dates (💤). Click anything to jump to it. On a phone it shows a list of dated days.',
           '<b>Resources</b>: how-to notes for the team, like how to launch a WI or a CCP. Give each a title, a category and steps; links become clickable. In the editor, <b>• Bullets</b>, <b>- Dashes</b> and <b>1. Numbers</b> turn the current or selected lines into a list (press again to take it off); <b>Enter</b> continues the list and Enter on an empty item ends it. <b>Tab</b> indents a line (or every selected line) and <b>Shift+Tab</b> moves it back; indented bullets and numbered steps keep wrapped text lined up under the text. Double-click a card to edit it. Drag a card by its title bar (⠿) to put them in your own order, or use ↑ ↓ on the card. <b>Share file</b> saves them to send to teammates, who use <b>Add from file</b>.'
         ]) +
