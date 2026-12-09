@@ -768,6 +768,40 @@
   .ag-day.today{border-width:2px}
   .ag-date{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
   .calhint{margin-top:10px}
+  /* v1.41: sticky notes */
+  .stbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .stbar .mtext{font-size:11px}
+  .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px;align-items:start;padding:4px 4px 20px}
+  .sticky{--sc:#fff2a8;position:relative;background:var(--sc);color:#1d1c19;min-height:210px;display:flex;flex-direction:column;
+    box-shadow:0 1px 0 rgba(0,0,0,.08),4px 6px 0 rgba(0,0,0,.18);transform:rotate(var(--rot,0deg));transition:transform .15s,box-shadow .15s}
+  .sticky::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;background:rgba(255,255,255,.45);
+    border:1px solid rgba(0,0,0,.08);transform:rotate(-2deg)}
+  .sticky:hover,.sticky:focus-within{transform:rotate(0deg) scale(1.02);z-index:2;box-shadow:0 1px 0 rgba(0,0,0,.08),7px 10px 0 rgba(0,0,0,.2)}
+  .sticky.dragging{opacity:.4}
+  .sticky.drop-before{box-shadow:-5px 0 0 0 var(--ink)}
+  .sticky.drop-after{box-shadow:5px 0 0 0 var(--ink)}
+  .st-head{display:flex;align-items:center;gap:6px;padding:8px 10px 0;min-height:26px}
+  .st-grip{cursor:grab;color:rgba(0,0,0,.45);font-size:13px;user-select:none}
+  .st-dots{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+  .sticky:hover .st-dots,.sticky:focus-within .st-dots{opacity:1}
+  .st-dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.35);padding:0;cursor:pointer;background:var(--c)}
+  .st-dot.on{outline:2px solid #1d1c19;outline-offset:1px}
+  .st-head .sp{flex:1}
+  .st-btn{background:none;border:0;color:#1d1c19;cursor:pointer;font-size:14px;padding:2px 4px;opacity:.55;line-height:1}
+  .st-btn:hover{opacity:1}
+  .st-btn.pin.on{opacity:1}
+  .sticky textarea{flex:1;width:100%;min-height:150px;border:0;outline:0;resize:none;background:transparent;color:#1d1c19;
+    font:inherit;font-size:16px;line-height:1.45;padding:6px 14px 4px;box-sizing:border-box;overflow:hidden}
+  .sticky textarea::placeholder{color:rgba(0,0,0,.4)}
+  .st-foot{font-size:10px;letter-spacing:.04em;color:rgba(0,0,0,.5);padding:0 14px 8px;text-align:right}
+  /* pinned notes above the Projects board */
+  #pinnedStickies{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 18px}
+  #pinnedStickies:empty{display:none}
+  .pinnote{background:var(--sc);color:#1d1c19;padding:10px 28px 10px 12px;max-width:260px;min-width:150px;font-size:14px;line-height:1.4;cursor:pointer;
+    white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:3px 4px 0 rgba(0,0,0,.18);transform:rotate(var(--rot,0deg));max-height:160px;overflow:hidden;position:relative}
+  .pinnote::before{content:"📌";position:absolute;top:6px;right:6px;font-size:12px}
+  .pinnote:hover{transform:rotate(0deg)}
+  #tabs .tcount{display:inline-block;min-width:16px;padding:0 4px;margin-left:6px;font-size:10px;line-height:15px;background:#ffd84a;color:#1d1c19;border-radius:8px;text-align:center}
   /* resources */
   .resbar{display:flex;gap:0;margin-bottom:10px}
   .resbar .searchbox{flex:1}
@@ -820,7 +854,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.40</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.41</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -830,7 +864,8 @@
         <span class="ht">Drag ⠿ to move a task · drag a project header to reorder</span>
         <span class="ht">FLIP a card for project notes + weekly summary</span>
         <span class="ht">EDIT or double-click to edit · Enter saves · Esc cancels · Ctrl+Z undoes</span>
-        <span class="ht">Tabs: Projects · Dependencies · Calendar · Resources ( [ ] to switch )</span>
+        <span class="ht">Tabs: Projects · Dependencies · Calendar · Resources · Sticky Notes ( [ ] to switch )</span>
+        <span class="ht">Sticky Notes: reminders that aren't tasks · 📌 pins one above the board</span>
         <span class="ht">Dependencies: drag a task onto another to order them · Unlink in the Links list</span>
         <span class="ht">Resources: double-click a card to edit · • Bullets / - Dashes / 1. Numbers · Tab indents</span>
         <span class="ht">Press ? for keyboard shortcuts</span>
@@ -863,9 +898,11 @@
     <button role="tab" data-view="deps" title="See what each task depends on and the order to finish a project">Dependencies</button>
     <button role="tab" data-view="cal" title="Month calendar of due dates">Calendar</button>
     <button role="tab" data-view="res" title="How-to instructions for the team">Resources</button>
+    <button role="tab" data-view="sticky" title="Sticky notes — reminders that aren't tasks, always easy to see">Sticky Notes</button>
   </nav>
 
   <div class="view" id="view-projects">
+  <div id="pinnedStickies"></div>
   <div class="summary">
     <div class="stat"><b id="sDone">0</b><span>done this week</span></div>
     <div class="stat"><b id="sOpen">0</b><span>still open</span></div>
@@ -900,6 +937,7 @@
   <div class="view" id="view-deps" hidden></div>
   <div class="view" id="view-cal" hidden></div>
   <div class="view" id="view-res" hidden></div>
+  <div class="view" id="view-sticky" hidden></div>
 
   <div class="footer">
     <button id="exportBtn">Export backup</button>
@@ -999,6 +1037,7 @@
     if (!Array.isArray(st.trash)) st.trash = [];
     st.trash = st.trash.filter(x => Date.now() - (x.at || 0) < TRASH_DAYS * 864e5);
     if (!Array.isArray(st.resources)) st.resources = [];
+    if (!Array.isArray(st.stickies)) st.stickies = [];
     st.copyPrefs = Object.assign({ style: 'bullets', notes: true, progress: true, waiting: true, subtasks: true }, st.copyPrefs || {});
     return st;
   }
@@ -1825,7 +1864,7 @@
   // =====================================================================
   const VIEW_KEY = 'weekly-todo-view', DEP_KEY = 'weekly-todo-dep-project';
   let view = 'projects'; try { view = localStorage.getItem(VIEW_KEY) || 'projects'; } catch(_){}
-  if (!['projects', 'deps', 'cal', 'res'].includes(view)) view = 'projects';
+  if (!['projects', 'deps', 'cal', 'res', 'sticky'].includes(view)) view = 'projects';
   let depPid = null; try { depPid = localStorage.getItem(DEP_KEY); } catch(_){}
   let calMonth = TODAY.slice(0, 7);          // 'YYYY-MM'
   let resQ = '', resCat = '', resEdit = null; // resource search, category, id being edited ('new' for a new one)
@@ -1839,11 +1878,13 @@
   }
   function renderView(){
     document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    ['projects', 'deps', 'cal', 'res'].forEach(v => { document.getElementById('view-' + v).hidden = v !== view; });
+    ['projects', 'deps', 'cal', 'res', 'sticky'].forEach(v => { document.getElementById('view-' + v).hidden = v !== view; });
+    renderPinnedStickies(); stickyTabCount();
     document.body.dataset.view = view;
     if (view === 'deps') renderDeps();
     else if (view === 'cal') renderCal();
     else if (view === 'res') renderRes();
+    else if (view === 'sticky') renderSticky();
   }
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setView(b.dataset.view));
 
@@ -2259,6 +2300,99 @@
       g.innerHTML = `<div class="ag-date">${escH(parse(dt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))}</div>`;
       items[dt].forEach(it => g.appendChild(mkItem(it)));
       ag.appendChild(g);
+    });
+  }
+
+  // ---------- v1.41: sticky notes ----------
+  const ST_COLORS = [['yellow', '#fff2a8'], ['pink', '#ffc9de'], ['blue', '#c4e4ff'], ['green', '#c9f2c0'], ['orange', '#ffd6a5'], ['purple', '#e3d1ff']];
+  const stColor = c => (ST_COLORS.find(x => x[0] === c) || ST_COLORS[0])[1];
+  const stRot = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((Math.abs(h) % 7) - 3) * 0.45; }; // fixed little tilt per note
+  const stSorted = () => state.stickies.slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || a.order - b.order);
+  let stFocus = null; // id of a note to put the cursor in after drawing
+  function stickyTabCount(){
+    const b = document.querySelector('#tabs button[data-view="sticky"]'); if (!b) return;
+    const n = state.stickies.filter(x => (x.text || '').trim()).length;
+    b.innerHTML = 'Sticky Notes' + (n ? `<span class="tcount">${n}</span>` : '');
+  }
+  function addSticky(){
+    const used = state.stickies.length;
+    const n = { id: uid(), text: '', color: ST_COLORS[used % ST_COLORS.length][0], order: state.stickies.reduce((m, x) => Math.min(m, x.order), 0) - 1, at: TODAY };
+    state.stickies.push(n); save(); stFocus = n.id;
+    if (view !== 'sticky') setView('sticky'); else renderSticky();
+  }
+  function moveSticky(id, targetId, before){
+    const list = stSorted(); const it = list.find(x => x.id === id); if (!it) return;
+    list.splice(list.indexOf(it), 1);
+    const ti = list.findIndex(x => x.id === targetId);
+    list.splice(before ? ti : ti + 1, 0, it); list.forEach((x, i) => x.order = i);
+    save(); renderSticky();
+  }
+  function renderPinnedStickies(){
+    const box = document.getElementById('pinnedStickies'); if (!box) return;
+    const pins = stSorted().filter(x => x.pin && (x.text || '').trim());
+    box.innerHTML = '';
+    pins.forEach(n => {
+      const d = document.createElement('div'); d.className = 'pinnote';
+      d.style.setProperty('--sc', stColor(n.color)); d.style.setProperty('--rot', stRot(n.id) + 'deg');
+      d.textContent = n.text; d.title = 'Pinned sticky note — click to open Sticky Notes';
+      d.onclick = () => { stFocus = n.id; setView('sticky'); };
+      box.appendChild(d);
+    });
+  }
+  function renderSticky(){
+    const box = document.getElementById('view-sticky');
+    const list = stSorted();
+    box.innerHTML = `
+      <div class="stbar">
+        <button id="stNew" class="primary" title="Add a sticky note (N)">+ New note</button>
+        <span class="mtext">Type straight onto a note — it saves as you go. 📌 pins a note to the top of the Projects tab too. Drag ⠿ to rearrange.</span>
+      </div>
+      <div class="stgrid" id="stGrid"></div>`;
+    box.querySelector('#stNew').onclick = addSticky;
+    const grid = box.querySelector('#stGrid');
+    if (!list.length){ grid.innerHTML = '<div class="emptyview">No sticky notes yet. Use <b>+ New note</b> (or press N) for reminders that aren\'t tasks — a phone number, a part number, "Brian is out Friday".</div>'; return; }
+    let dragId = null;
+    list.forEach(n => {
+      const c = document.createElement('div'); c.className = 'sticky'; c.dataset.id = n.id;
+      c.style.setProperty('--sc', stColor(n.color)); c.style.setProperty('--rot', stRot(n.id) + 'deg');
+      c.innerHTML = `
+        <div class="st-head">
+          <span class="st-grip" draggable="true" title="Drag to move">⠿</span>
+          <span class="st-dots">${ST_COLORS.map(([k, v]) => `<button class="st-dot${k === (n.color || 'yellow') ? ' on' : ''}" style="--c:${v}" data-c="${k}" title="${k}" aria-label="Colour ${k}"></button>`).join('')}</span>
+          <span class="sp"></span>
+          <button class="st-btn pin${n.pin ? ' on' : ''}" title="${n.pin ? 'Unpin from the Projects tab' : 'Pin to the top of the Projects tab'}">📌</button>
+          <button class="st-btn del" title="Delete note">✕</button>
+        </div>
+        <textarea placeholder="Write a note…" aria-label="Sticky note"></textarea>
+        <div class="st-foot">${n.pin ? 'pinned · ' : ''}${n.at ? shortDate(n.at) : ''}</div>`;
+      const ta = c.querySelector('textarea'); ta.value = n.text || '';
+      const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.max(150, ta.scrollHeight) + 'px'; };
+      let tmr = null;
+      ta.addEventListener('input', () => { fit(); n.text = ta.value; clearTimeout(tmr); tmr = setTimeout(() => { save(); stickyTabCount(); }, 500); });
+      ta.addEventListener('blur', () => { clearTimeout(tmr); if (n.text !== ta.value) n.text = ta.value; save(); stickyTabCount(); renderPinnedStickies(); });
+      ta.addEventListener('keydown', e => { if (e.key === 'Escape') ta.blur(); });
+      c.querySelectorAll('.st-dot').forEach(b => b.onclick = () => { n.color = b.dataset.c; save(); renderSticky(); });
+      c.querySelector('.pin').onclick = () => { n.pin = !n.pin; if (!n.pin) delete n.pin; save(); renderSticky(); toast(n.pin ? 'Pinned — it shows at the top of the Projects tab' : 'Unpinned'); };
+      c.querySelector('.del').onclick = () => {
+        state.stickies = state.stickies.filter(x => x.id !== n.id); save(); renderSticky(); stickyTabCount();
+        toast('Note deleted — Undo brings it back');
+      };
+      const grip = c.querySelector('.st-grip');
+      grip.addEventListener('dragstart', e => { dragId = n.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', n.id); e.dataTransfer.setDragImage(c, 20, 20); } catch(_){} });
+      grip.addEventListener('dragend', () => { dragId = null; grid.querySelectorAll('.sticky').forEach(x => x.classList.remove('dragging', 'drop-before', 'drop-after')); });
+      c.addEventListener('dragover', e => {
+        if (!dragId || dragId === n.id) return; e.preventDefault();
+        const r = c.getBoundingClientRect(), before = e.clientX < r.left + r.width / 2;
+        grid.querySelectorAll('.sticky').forEach(x => x.classList.remove('drop-before', 'drop-after'));
+        c.classList.add(before ? 'drop-before' : 'drop-after');
+      });
+      c.addEventListener('drop', e => {
+        if (!dragId || dragId === n.id) return; e.preventDefault();
+        const r = c.getBoundingClientRect(); moveSticky(dragId, n.id, e.clientX < r.left + r.width / 2);
+      });
+      grid.appendChild(c);
+      requestAnimationFrame(fit);
+      if (stFocus === n.id){ stFocus = null; setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30); }
     });
   }
 
@@ -2824,8 +2958,10 @@
     const focusAdd = i => { const c = document.querySelectorAll('#grid section.proj:not(.flipped):not(.folded)')[i]; const inp = c && c.querySelector('.add input'); if (inp){ e.preventDefault(); inp.focus(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
     const toBoard = () => { if (view !== 'projects') setView('projects'); };
     if (e.key === '[' || e.key === ']'){
-      const vs = ['projects', 'deps', 'cal', 'res'];
-      setView(vs[(vs.indexOf(view) + (e.key === ']' ? 1 : 3)) % 4]); return;
+      const vs = ['projects', 'deps', 'cal', 'res', 'sticky'];
+      setView(vs[(vs.indexOf(view) + (e.key === ']' ? 1 : vs.length - 1)) % vs.length]); return;
+    }
+    if (view === 'sticky' && (e.key === 'n' || e.key === 'N')){ e.preventDefault(); addSticky(); return;
     }
     if (view === 'cal' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){
       const [Y, M] = calMonth.split('-').map(Number);
@@ -3422,12 +3558,13 @@
           '<b>Projects</b> is the weekly board. The other tabs use the same data, so changes show everywhere.',
           '<b>Dependencies</b>: pick a project, then link two tasks — the first <i>must be done before</i> the second. The map lays tasks out in steps from left to right: solid arrows mean "do this first", open arrows point to subtasks, and every last step runs into <b>FINISH</b>. Bold boxes are ready to start, dashed boxes are done. Below the map: the order to finish and the list of links — <b>Unlink</b> removes one. You can also <b>drag</b> a task (on the map or in the order list) onto another: drop it on the left / top half to do it first, the right / bottom half to do it after; drop it on <b>STEP 1</b> to clear what it waits for. Tasks with no links all start at Step 1. To unlink from the top bar, pick two linked tasks and the <b>Link</b> button turns into <b>Unlink</b> (clicking a task name in the Links list picks that pair). ',
           '<b>Calendar</b>: a month view of task due dates (●), project due dates (◆ — set in the project\'s ⋯ menu) and snoozed start dates (💤). Click anything to jump to it. On a phone it shows a list of dated days.',
-          '<b>Resources</b>: how-to notes for the team, like how to launch a WI or a CCP. Give each a title, a category and steps; links become clickable. In the editor, <b>• Bullets</b>, <b>- Dashes</b> and <b>1. Numbers</b> turn the current or selected lines into a list (press again to take it off); <b>Enter</b> continues the list and Enter on an empty item ends it. <b>Tab</b> indents a line (or every selected line) and <b>Shift+Tab</b> moves it back; indented bullets and numbered steps keep wrapped text lined up under the text. Double-click a card to edit it. Drag a card by its title bar (⠿) to put them in your own order, or use ↑ ↓ on the card. <b>Share file</b> saves them to send to teammates, who use <b>Add from file</b>.'
+          '<b>Resources</b>: how-to notes for the team, like how to launch a WI or a CCP. Give each a title, a category and steps; links become clickable. In the editor, <b>• Bullets</b>, <b>- Dashes</b> and <b>1. Numbers</b> turn the current or selected lines into a list (press again to take it off); <b>Enter</b> continues the list and Enter on an empty item ends it. <b>Tab</b> indents a line (or every selected line) and <b>Shift+Tab</b> moves it back; indented bullets and numbered steps keep wrapped text lined up under the text. Double-click a card to edit it. Drag a card by its title bar (⠿) to put them in your own order, or use ↑ ↓ on the card. <b>Share file</b> saves them to send to teammates, who use <b>Add from file</b>.',
+          '<b>Sticky Notes</b>: big coloured notes for things that aren\'t tasks — a part number, a phone number, a reminder. <b>+ New note</b> (or N on that tab), then type straight onto it; it saves as you go. Pick a colour from the dots, drag ⠿ to rearrange, ✕ deletes (Undo brings it back). <b>📌</b> pins a note to the top of the Projects tab so it\'s always in sight; click it there to jump back. The tab shows how many notes you have.'
         ]) +
         sec('Keyboard shortcuts', [
           '<b>N</b> new task (first project) · <b>1–9</b> new task in that project · <b>Shift+N</b> new project',
           '<b>/</b> search · <b>H</b> hide/show done · <b>F</b> flip all cards · <b>R</b> weekly review · <b>?</b> this guide',
-          '<b>T</b> this week · <b>← →</b> previous / next week (month on the Calendar) · <b>[ ]</b> previous / next tab · <b>Ctrl+Z</b> undo · <b>Esc</b> close or cancel',
+          '<b>T</b> this week · <b>← →</b> previous / next week (month on the Calendar) · <b>[ ]</b> previous / next tab · <b>N</b> new note on the Sticky Notes tab · <b>Ctrl+Z</b> undo · <b>Esc</b> close or cancel',
           'Shortcuts work when you\'re not typing in a box.'
         ]) +
         '<p class="mtext" style="margin-top:10px">This guide is for ' + document.getElementById('appVer').textContent + '.</p>';
