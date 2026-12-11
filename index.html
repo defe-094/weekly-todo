@@ -186,6 +186,11 @@
   .back-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
   .sumtext{width:100%;min-height:120px;font:inherit;font-size:12px;line-height:1.5;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:6px 8px;resize:none;overflow:hidden;outline:none;white-space:pre-wrap}
   .sumtext:focus{box-shadow:inset 0 -2px 0 var(--ink)}
+  /* v1.42: the summary is shown line by line so wrapped text lines up under the text, not the bullet; click to edit */
+  .sumview{cursor:text;overflow-wrap:anywhere}
+  .sumview:hover{border-color:var(--ink)}
+  .sumview a{color:var(--ink)}
+  .sumtext[hidden]{display:none}
   .back-actions{display:flex;gap:0;margin-top:auto}
   .back-actions button + button{border-left:0}
   .proj.flipped .proj-head [data-act="flip"]{color:var(--ink);font-weight:700}
@@ -825,10 +830,11 @@
   .rc-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
   .rc-body a{color:var(--ink)}
   /* v1.34: each line is its own row; bullets and numbers hang so wrapped text lines up under the text, not the marker */
-  .rc-body .rl{display:flex;align-items:baseline;white-space:pre-wrap}
-  .rc-body .rl-m{flex:none;white-space:pre;padding-right:.6ch}
-  .rc-body .rl-t{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .rc-body .rl, .sumview .rl{display:flex;align-items:baseline;white-space:pre-wrap}
+  .rc-body .rl-m, .sumview .rl-m{flex:none;white-space:pre;padding-right:.6ch}
+  .rc-body .rl-t, .sumview .rl-t{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
   .rc-body .rl-blank{height:1.55em}
+  .sumview .rl-blank{height:1.5em}
   .rc-acts{display:flex;gap:4px;align-items:center;margin-top:10px;flex-wrap:wrap}
   .rc-acts button{font-size:11px;padding:2px 6px}
   .rc-date{margin-left:auto;font-size:10px;color:var(--muted);letter-spacing:.04em}
@@ -854,7 +860,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.41</span>
+    <h1 id="appTitle" tabindex="0" role="button" aria-label="Weekly To-Do — how to use" title="">Weekly To-Do <span class="ver" id="appVer">v1.42</span>
       <span class="helptip" role="tooltip">
         <b>Quick tips</b> — click the title for the full guide
         <span class="ht">Unfinished tasks roll into next week automatically</span>
@@ -862,7 +868,7 @@
         <span class="ht">+SUB subtask · NOTE reminder · WAIT park it · ⋯ due date, repeat, move</span>
         <span class="ht">⋯ on a project: rename, pin to first column, mark complete, remove</span>
         <span class="ht">Drag ⠿ to move a task · drag a project header to reorder</span>
-        <span class="ht">FLIP a card for project notes + weekly summary</span>
+        <span class="ht">FLIP a card for project notes + weekly summary (click the summary to edit it)</span>
         <span class="ht">EDIT or double-click to edit · Enter saves · Esc cancels · Ctrl+Z undoes</span>
         <span class="ht">Tabs: Projects · Dependencies · Calendar · Resources · Sticky Notes ( [ ] to switch )</span>
         <span class="ht">Sticky Notes: reminders that aren't tasks · 📌 pins one above the board</span>
@@ -1377,7 +1383,7 @@
           + '<div class="back-label" style="margin-top:6px">Weekly summary · edit freely before copying</div>'
           + '<div class="copyprefs"><label>Format <select data-cp="style"><option value="bullets">- Bullets</option><option value="numbered">1. Numbered</option><option value="plain">Plain lines</option></select></label>'
           + '<label><input type="checkbox" data-cp="progress"> In progress</label><label><input type="checkbox" data-cp="waiting"> Waiting</label><label><input type="checkbox" data-cp="notes"> Notes</label><label><input type="checkbox" data-cp="subtasks"> Subtasks</label></div>'
-          + '<textarea class="sumtext" spellcheck="true"></textarea><div class="back-actions"><button class="primary" data-act="copy">Copy</button><button data-act="unflip">Back to tasks</button></div>';
+          + '<div class="sumtext sumview" tabindex="0" role="button" title="Click to edit"></div><textarea class="sumtext sumedit" spellcheck="true" hidden></textarea><div class="back-actions"><button class="primary" data-act="copy">Copy</button><button data-act="unflip">Back to tasks</button></div>';
         const pn = back.querySelector('.pnotes');
         pn.value = p.note || '';
         const growPn = () => { pn.style.height = 'auto'; pn.style.height = Math.max(54, pn.scrollHeight) + 'px'; };
@@ -1388,14 +1394,20 @@
         back.querySelectorAll('[data-cp]').forEach(el => el.addEventListener('change', () => {
           cp[el.dataset.cp] = el.type === 'checkbox' ? el.checked : el.value; save(); render();
         }));
-        const ta = back.querySelector('.sumtext');
+        // v1.42: the summary shows as lined-up rows (wrapped text hangs under the text); click it to edit as plain text
+        const ta = back.querySelector('.sumedit'), sv = back.querySelector('.sumview');
         ta.value = summaryText(p, week);
         const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        const showView = () => { sv.innerHTML = resBodyHTML(ta.value, true); ta.hidden = true; sv.hidden = false; };
+        const editSum = () => { sv.hidden = true; ta.hidden = false; grow(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); };
+        sv.addEventListener('click', e => { if (e.target.closest('a')) return; const sel = window.getSelection(); if (sel && String(sel).trim()) return; editSum(); });
+        sv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); editSum(); } });
         ta.addEventListener('input', grow);
+        ta.addEventListener('blur', showView);
+        showView();
         back.querySelector('[data-act="copy"]').onclick = e => copyText(ta.value, e.currentTarget);
         back.querySelector('[data-act="unflip"]').onclick = () => card.querySelector('[data-act="flip"]').click();
         card.appendChild(back);
-        requestAnimationFrame(grow);
       }
 
       const ul = card.querySelector('ul');
@@ -2402,13 +2414,13 @@
   }
   // v1.34: show the body line by line with hanging indents (leading spaces/tabs = indent; 1. a) - * • = marker)
   const RES_IND = 3; // spaces per Tab in the editor
-  function resBodyHTML(body){
+  function resBodyHTML(body, summary){
     return body.split('\n').map(line => {
       const m = line.match(/^([ \t]*)(.*)$/);
       const lead = m[1].replace(/\t/g, ' '.repeat(RES_IND)).length;
       const rest = m[2];
       if (!rest) return '<div class="rl-blank"></div>';
-      const mk = rest.match(/^(\d{1,3}[.)]|[a-zA-Z][.)]|\(\w{1,3}\)|[-*•–>·○▪])\s+(.*)$/);
+      const mk = rest.match(/^(\d{1,3}[.)]|[a-zA-Z][.)]|\(\w{1,3}\)|[-*•–>·○▪])\s+(.*)$/) || (summary && rest.match(/^(Note:)\s+(.*)$/));
       const pad = lead ? ` style="padding-left:${lead}ch"` : '';
       return mk ? `<div class="rl"${pad}><span class="rl-m">${escH(mk[1])}</span><span class="rl-t">${linkify(mk[2])}</span></div>`
                 : `<div class="rl"${pad}><span class="rl-t">${linkify(rest)}</span></div>`;
@@ -3533,7 +3545,7 @@
           '<b>▾</b> at the left of a project header folds it down to just the header; <b>▸</b> opens it again (remembered on this device).',
           'Completed projects leave the board and are listed under <b>Completed projects</b> at the bottom — <b>Open</b> shows their full history, with Reopen, Copy history and Delete to Trash.',
           'Removed projects are listed under <b>Removed projects</b>, where you can restore them or delete them to Trash.',
-          '<b>FLIP</b> turns a card over: project notes, plus a copy-ready weekly summary with format options (bullets, numbered, plain; include in-progress, waiting, notes, subtasks). <b>Flip all</b> (next to Hide done, or press <b>F</b>) turns every card over at once — press it again to turn them back. <b>Copy all summaries</b> at the bottom copies every project.'
+          '<b>FLIP</b> turns a card over: project notes, plus a copy-ready weekly summary with format options (bullets, numbered, plain; include in-progress, waiting, notes, subtasks). Long lines in the summary wrap neatly under their own text, not back under the bullet. Click the summary to edit it as plain text; click away to see it lined up again. Copy copies the text exactly as written. <b>Flip all</b> (next to Hide done, or press <b>F</b>) turns every card over at once — press it again to turn them back. <b>Copy all summaries</b> at the bottom copies every project.'
         ]) +
         sec('Finding things', [
           '<b>Search</b> matches task text, notes, subtasks and waiting reasons. The filter buttons narrow to P4–P5, waiting, notes, due dates or repeating tasks.',
